@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>School Driver v2 · 08-Complete</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#34DCC7}
+@keyframes burst{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.2)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes check{to{stroke-dashoffset:0}}
+@keyframes halo{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.9);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+</head>
+<body>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #05161A; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #E6FFFB; padding: 72px 20px 30px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; position: relative">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+<div style="position: relative; width: 120px; height: 120px">
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #FFB74D; --dx: 90px; --dy: 40px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.25s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #34DCC7; --dx: 111px; --dy: 86px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.29s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #8FCF6A; --dx: 106px; --dy: 146px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.33s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #FFA3AE; --dx: 34px; --dy: 123px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.37s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #99F6E4; --dx: 0px; --dy: 160px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.25s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #E6FFFB; --dx: -57px; --dy: 179px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.29s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #FFB74D; --dx: -64px; --dy: 104px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.33s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #34DCC7; --dx: -111px; --dy: 86px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.37s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #8FCF6A; --dx: -150px; --dy: 40px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.25s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #FFA3AE; --dx: -83px; --dy: 6px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.29s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #99F6E4; --dx: -85px; --dy: -45px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.33s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #E6FFFB; --dx: -57px; --dy: -99px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.37s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #FFB74D; --dx: 0px; --dy: -50px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.25s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #34DCC7; --dx: 46px; --dy: -71px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.29s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #8FCF6A; --dx: 106px; --dy: -66px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.33s both"></span>
+
+<span aria-hidden="true" style="position: absolute; left: 56px; top: 56px; width: 8px; height: 12px; border-radius: 2px; background: #FFA3AE; --dx: 83px; --dy: 6px; animation: burst 1.4s cubic-bezier(.15,.7,.3,1) 0.37s both"></span>
+
+<span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 60px; background: #8FCF6A; animation: halo 2.2s ease-out .5s infinite"></span>
+<span style="position: absolute; inset: 0; border-radius: 60px; background: #8FCF6A; display: flex; align-items: center; justify-content: center; animation: pop .7s cubic-bezier(.34,1.56,.64,1) both" role="img" aria-label="Done">
+<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#05161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation: check .45s ease-out .45s forwards"/></svg>
+</span>
+</div>
+<div class="rise" style="animation-delay: .3s">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.6px">Drop trip complete</h1>
+<p style="margin: 6px 0 0; font-size: 15px; color: #9BA8AB">Every student is home. Great driving.</p>
+</div>
+</div>
+
+<div class="rise" style="animation-delay: .45s; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #072E33; border-radius: 22px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #9BA8AB">Duration</div><div class="num" style="font-size: 32px; font-weight: 800; margin-top: 4px">48<span style="font-size: 15px; color: #9BA8AB"> min</span></div></div>
+<div style="background: #072E33; border-radius: 22px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #9BA8AB">Distance</div><div class="num" style="font-size: 32px; font-weight: 800; margin-top: 4px">11.2<span style="font-size: 15px; color: #9BA8AB"> km</span></div></div>
+<div style="background: #072E33; border-radius: 22px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #9BA8AB">Dropped</div><div class="num" style="font-size: 32px; font-weight: 800; margin-top: 4px">17<span style="font-size: 15px; color: #9BA8AB"> / 18</span></div><div style="font-size: 12px; font-weight: 700; color: #FFB74D">1 absent</div></div>
+<div style="background: #072E33; border-radius: 22px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #9BA8AB">Stops</div><div class="num" style="font-size: 32px; font-weight: 800; margin-top: 4px">8<span style="font-size: 15px; color: #9BA8AB"> / 8</span></div><div style="font-size: 12px; font-weight: 700; color: #8FCF6A">All visited</div></div>
+</div>
+
+<div class="rise" style="animation-delay: .6s; background: #072E33; border-radius: 22px; padding: 14px; display: flex; align-items: center; gap: 14px">
+<svg width="96" height="56" viewBox="0 0 96 56" role="img" aria-label="Route driven"><path d="M8 48 C24 48 26 22 44 24 S66 42 74 26 S86 10 90 8" fill="none" stroke="#0F3D3E" stroke-width="6" stroke-linecap="round"/><path d="M8 48 C24 48 26 22 44 24 S66 42 74 26 S86 10 90 8" fill="none" stroke="#34DCC7" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation: draw 1.6s cubic-bezier(.65,0,.35,1) .8s forwards"/><circle cx="8" cy="48" r="4" fill="#8FCF6A"/><circle cx="90" cy="8" r="4" fill="#FFA3AE"/></svg>
+<div style="flex: 1"><div style="font-size: 15px; font-weight: 700">All locations sent</div><div style="font-size: 13px; color: #9BA8AB">Parents saw the bus live the whole way</div></div>
+</div>
+
+<div style="flex: 1"></div>
+
+<a class="rise" href="01-Today.html" style="animation-delay: .75s; height: 64px; border-radius: 22px; background: #FFB74D; color: #05161A; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Back to Today</a>
+</div>
+</body>
+</html>

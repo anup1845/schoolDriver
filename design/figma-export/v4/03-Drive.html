@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Driver · Drive</title>
+<link rel="stylesheet" href="app.css">
+<style>
+@keyframes ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes eat { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes drop { from { transform: translateY(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bus { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; offset-path: path('M120 600 Q120 540 170 540 L240 540 Q280 540 280 500 L280 330'); offset-rotate: auto 90deg; animation: ride 7s cubic-bezier(.45,0,.4,1) .6s both; }
+.eat { stroke-dasharray: 1; stroke-dashoffset: 1; animation: eat 7s cubic-bezier(.45,0,.4,1) .6s forwards; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 30px 30px 0 0; padding: 12px 20px 30px; box-shadow: 0 -10px 40px rgba(11,31,30,.14); display: flex; flex-direction: column; gap: 16px; transition: transform .7s var(--spring); }
+.sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto; }
+.hidden { transform: translateY(110%); }
+.stat { flex: 1; background: var(--bg); border-radius: 18px; padding: 12px 14px; }
+.stat .v { font-size: 30px; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.geo { opacity: 0; transition: opacity .4s; }
+.arrived .geo { opacity: 1; }
+</style>
+</head>
+<body>
+<main class="phone" id="screen" style="background: #E9EEEC">
+
+<svg viewBox="0 0 390 844" width="390" height="844" style="position: absolute; inset: 0" role="img" aria-label="Map: the bus drives along the route to stop 3, Gulshan 1">
+<path d="M0 120 C120 160 90 260 0 300 Z" fill="#C9E2F1"/>
+<rect x="150" y="380" width="100" height="120" rx="14" fill="#CFE6D3"/>
+<g stroke="#D3DBD9" stroke-linecap="round"><path d="M0 200 H390 M0 330 H390 M0 540 H390 M0 700 H390 M120 0 V844 M280 0 V844" stroke-width="20"/><path d="M0 430 H390 M0 620 H390 M200 0 V844 M340 0 V844 M50 0 V844" stroke-width="10"/></g>
+<g stroke="#FFFFFF" stroke-linecap="round"><path d="M0 200 H390 M0 330 H390 M0 540 H390 M0 700 H390 M120 0 V844 M280 0 V844" stroke-width="16"/><path d="M0 430 H390 M0 620 H390 M200 0 V844 M340 0 V844 M50 0 V844" stroke-width="7"/></g>
+<path d="M120 870 L120 600" fill="none" stroke="#9AA8A6" stroke-width="9" stroke-linecap="round"/>
+<path d="M120 600 Q120 540 170 540 L240 540 Q280 540 280 500 L280 330 Q280 300 310 300 L420 300" fill="none" stroke="#00716D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="eat" pathLength="1" d="M120 600 Q120 540 170 540 L240 540 Q280 540 280 500 L280 330" fill="none" stroke="#9AA8A6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="geo"><circle cx="280" cy="330" r="30" fill="#00716D" fill-opacity=".25" style="transform-box: fill-box; transform-origin: center; animation: ping 1.8s ease-out infinite"/></g>
+<circle cx="280" cy="330" r="16" fill="#0B1F1E" stroke="#fff" stroke-width="4"/>
+<text x="280" y="336" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#fff">3</text>
+</svg>
+<div style="position: absolute; left: 160px; top: 252px; padding: 8px 12px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(11,31,30,.12); font-size: 16px; font-weight: 700">Gulshan 1</div>
+
+<div class="bus" id="bus" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#00716D" fill-opacity=".18"/><circle cx="24" cy="24" r="15" fill="#FFB74D" stroke="#fff" stroke-width="3.5"/><path d="M24 14 L30 30 L24 26.5 L18 30 Z" fill="#0B1F1E"/></svg></div>
+
+<div style="position: absolute; top: 52px; left: 12px; right: 12px; display: flex; gap: 10px; animation: drop .6s var(--spring) both">
+<div class="row grow" style="background: var(--ink); color: #fff; border-radius: 24px; padding: 14px 16px; gap: 14px">
+<span id="turnIcon" class="ic" style="width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,.12)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V11a3 3 0 0 1 3-3h8M14 4l4 4-4 4"/></svg></span>
+<div class="grow"><div id="turnDist" style="font-size: 34px; font-weight: 900; letter-spacing: -.03em; line-height: 1">300 m</div><div id="turnText" style="font-size: 17px; font-weight: 600; color: #C9D4D3; margin-top: 6px">Turn right · Road 11</div></div>
+</div>
+<a class="icon-btn" href="02-Today.html" aria-label="Exit drive mode" style="width: 56px; height: auto; border-radius: 20px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+</div>
+
+<div class="sheet" id="drivingSheet">
+<div class="grab"></div>
+<div class="row"><div class="grow"><div class="over">Next stop · 3 of 8</div><div class="h2" style="margin-top: 4px">Gulshan 1</div></div><a class="btn btn-sos" href="05-SOS.html" style="width: 84px; height: 54px; padding: 0; border-radius: 16px; font-size: 18px; font-weight: 800">SOS</a></div>
+<div class="row" style="gap: 10px">
+<div class="stat"><div class="v" id="speed">32</div><div class="k">km/h</div></div>
+<div class="stat"><div class="v">4</div><div class="k">min away</div></div>
+<div class="stat"><div class="v">1.2</div><div class="k">km left</div></div>
+</div>
+<div class="row small" style="gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Check-in opens when the bus stops</div>
+</div>
+
+<div class="sheet hidden" id="arrivedSheet" role="status">
+<div class="grab"></div>
+<div class="row" style="gap: 14px"><span class="ic pop" style="border-radius: 50%; background: var(--ok-soft); color: var(--ok)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="grow"><div class="h2">You’ve arrived</div><div class="small">Gulshan 1 · stop 3 of 8</div></div></div>
+<div class="row" style="background: var(--bg); border-radius: 18px; padding: 12px 14px">
+<div style="display: flex"><span class="avatar" style="width: 42px; height: 42px; background: #D6F5EE; color: #0B3D3B; border: 3px solid var(--bg); font-size: 14px">AR</span><span class="avatar" style="width: 42px; height: 42px; background: #FFE7C7; color: #5A2A00; border: 3px solid var(--bg); margin-left: -12px; font-size: 14px">SI</span><span class="avatar" style="width: 42px; height: 42px; background: #E6DEFF; color: #2A1B4D; border: 3px solid var(--bg); margin-left: -12px; font-size: 14px">RH</span></div>
+<span class="label">3 students to check in</span>
+</div>
+<a class="btn btn-dark" href="04-Stop.html">Check in students</a>
+</div>
+
+</main>
+<script>
+const speed = document.getElementById('speed');
+const tick = setInterval(() => { speed.textContent = 28 + Math.round(Math.random() * 9); }, 900);
+function arrive() {
+  clearInterval(tick); speed.textContent = '0';
+  document.getElementById('screen').classList.add('arrived');
+  document.getElementById('turnDist').textContent = 'Arrived';
+  document.getElementById('turnText').textContent = 'Stop 3 · Gulshan 1';
+  document.getElementById('turnIcon').innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  document.getElementById('drivingSheet').classList.add('hidden');
+  document.getElementById('arrivedSheet').classList.remove('hidden');
+  navigator.vibrate && navigator.vibrate([20, 60, 20]);
+}
+const bus = document.getElementById('bus');
+bus.addEventListener('animationend', arrive);
+if (location.hash === '#arrived') {
+  document.querySelectorAll('.sheet').forEach((s) => s.style.transition = 'none');
+  bus.style.animation = 'none'; bus.style.offsetDistance = '100%';
+  const eat = document.querySelector('.eat'); eat.style.animation = 'none'; eat.style.strokeDashoffset = '0';
+  arrive();
+}
+</script>
+</body>
+</html>

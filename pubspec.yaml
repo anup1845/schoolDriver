@@ -1,5 +1,5 @@
 name: school_driver
-description: "A new Flutter project."
+description: "School bus driver app: duties, live GPS trip tracking, student boarding and SOS."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -35,6 +35,24 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  provider: ^6.1.5+1
+  dio: ^5.11.1
+  go_router: ^18.2.0
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
+  geolocator: ^14.0.1
+  permission_handler: ^13.1.1
+  connectivity_plus: ^7.3.2
+  url_launcher: ^6.3.3
+  intl: ^0.20.3
+  flutter_animate: ^4.5.2
+  shimmer: ^4.0.0
+  google_fonts: ^9.0.0
+  flutter_localizations:
+    sdk: flutter
+  cupertino_ui: ^1.1.8
+  google_maps_flutter: ^2.20.1
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:
@@ -46,17 +64,15 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
+  integration_test:
+    sdk: flutter
 flutter:
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  generate: true
 
   # To add assets to your application, add an assets section, like this:
   # assets:

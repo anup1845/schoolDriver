@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Driver · Drive</title>
+<link rel="stylesheet" href="app.css">
+<style>
+@keyframes ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes eat { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes drop { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bus { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; offset-path: path('M120 590 Q120 540 170 540 L240 540 Q280 540 280 500 L280 330'); offset-rotate: auto 90deg; animation: ride 7s cubic-bezier(.45,0,.4,1) .6s both; }
+.eat { stroke-dasharray: 1; stroke-dashoffset: 1; animation: eat 7s cubic-bezier(.45,0,.4,1) .6s forwards; }
+.panel { position: absolute; left: 12px; right: 12px; bottom: 26px; border-radius: 32px; padding: 18px; display: flex; flex-direction: column; gap: 14px; transition: transform .75s var(--spring), opacity .35s; }
+.hidden { transform: translateY(130%); opacity: 0; pointer-events: none; }
+.geo { opacity: 0; transition: opacity .4s; }
+.arrived .geo { opacity: 1; }
+</style>
+</head>
+<body>
+<main class="phone" id="screen" style="background: var(--map)">
+
+<svg viewBox="0 0 390 844" width="390" height="844" style="position: absolute; inset: 0" role="img" aria-label="Night map: the bus drives along the teal route to stop 3, Gulshan 1">
+<path d="M0 120 C120 160 90 260 0 300 Z" fill="#0A1F44"/>
+<g stroke="#262B33" stroke-linecap="round"><path d="M0 200 H390 M0 330 H390 M0 540 H390 M0 700 H390" stroke-width="14"/><path d="M120 0 V844 M280 0 V844" stroke-width="14"/><path d="M0 430 H390 M0 620 H390 M200 0 V844 M340 0 V844 M50 0 V844" stroke-width="6"/></g>
+<path d="M-20 760 L420 380" stroke="#343A43" stroke-width="20"/>
+<rect x="150" y="380" width="100" height="120" rx="16" fill="#13261B"/>
+<path d="M120 870 L120 590" fill="none" stroke="#4B5563" stroke-width="9" stroke-linecap="round"/>
+<path d="M120 590 Q120 540 170 540 L240 540 Q280 540 280 500 L280 330 Q280 300 310 300 L420 300" fill="none" stroke="#34DCC7" stroke-opacity=".22" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M120 590 Q120 540 170 540 L240 540 Q280 540 280 500 L280 330 Q280 300 310 300 L420 300" fill="none" stroke="#34DCC7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="eat" pathLength="1" d="M120 590 Q120 540 170 540 L240 540 Q280 540 280 500 L280 330" fill="none" stroke="#4B5563" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="geo"><circle cx="280" cy="330" r="30" fill="#FFB74D" fill-opacity=".3" style="transform-box: fill-box; transform-origin: center; animation: ping 1.8s ease-out infinite"/></g>
+<circle cx="280" cy="330" r="15" fill="#34DCC7" stroke="#0F1115" stroke-width="4"/>
+<text x="280" y="336" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="17" font-weight="800" fill="#05161A">3</text>
+<circle cx="372" cy="300" r="11" fill="#34DCC7" stroke="#0F1115" stroke-width="4"/>
+</svg>
+<div style="position: absolute; left: 150px; top: 250px; padding: 8px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 17px; font-weight: 800">Gulshan 1</div>
+
+<div class="bus" id="bus" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="#FFB74D" fill-opacity=".25"/><circle cx="26" cy="26" r="17" fill="#FFB74D" stroke="#FFFFFF" stroke-width="3.5"/><path d="M26 15 L33 32 L26 28 L19 32 Z" fill="#05161A"/></svg></div>
+
+<div class="glass" style="position: absolute; top: 52px; left: 12px; right: 12px; border-radius: 28px; padding: 16px; display: flex; align-items: center; gap: 14px; animation: drop .7s var(--spring) both">
+<span class="tile-icon" id="turnIcon" style="width: 64px; height: 64px; border-radius: 20px; background: var(--amber); color: var(--amber-ink)"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V11a3 3 0 0 1 3-3h8M14 4l4 4-4 4"/></svg></span>
+<div class="grow"><div class="num" id="turnDist" style="font-size: 40px; line-height: 1; letter-spacing: -1px">300 m</div><div id="turnText" style="font-size: 20px; font-weight: 700; color: #EAF6F5; margin-top: 6px">Turn right · Road 11</div></div>
+<a class="icon-btn" href="02-Today.html" aria-label="Exit drive mode" style="background: rgba(255,255,255,.08); border: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+</div>
+
+<div class="panel glass" id="drivingPanel">
+<div class="row" style="gap: 14px">
+<div style="width: 76px; height: 76px; border-radius: 50%; border: 4px solid var(--teal); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0" role="img" aria-live="polite" id="speedBox" aria-label="Speed">
+<span class="num" id="speed" style="font-size: 30px; line-height: 1">32</span><span style="font-size: 14px; font-weight: 800; color: var(--muted)">KM/H</span>
+</div>
+<div class="grow"><div class="eyebrow">Next · stop 3 of 8</div><div class="h2" style="font-size: 28px">Gulshan 1</div></div>
+<div style="text-align: right"><div class="num" style="font-size: 42px; line-height: 1">4</div><div style="font-size: 15px; font-weight: 800; color: var(--muted); margin-top: 4px">MIN</div></div>
+</div>
+<div class="row" style="gap: 10px">
+<div class="row grow" style="min-height: 56px; border-radius: 18px; background: rgba(255,255,255,.06); padding: 0 14px; gap: 10px; font-size: 18px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34DCC7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Marking unlocks at stop</div>
+<a class="btn btn-sos" href="05-SOS.html" style="width: 76px; height: 56px; padding: 0; border-radius: 18px">SOS</a>
+</div>
+</div>
+
+<div class="panel glass hidden" id="arrivedPanel" role="status" style="border-color: rgba(255,183,77,.5)">
+<div class="row" style="gap: 14px">
+<span class="tile-icon pop" style="width: 56px; height: 56px; border-radius: 50%; background: var(--amber); color: var(--amber-ink)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+<div class="grow"><div class="h2">You’re at Gulshan 1</div><div class="caption">Marking is unlocked</div></div>
+</div>
+<div class="row" style="gap: 12px">
+<div style="display: flex"><span class="avatar" style="width: 46px; height: 46px; background: #99F6E4; color: #0B3D3B; border: 3px solid #072E33; font-size: 17px">AR</span><span class="avatar" style="width: 46px; height: 46px; background: #FFE0B2; color: #3D1F00; border: 3px solid #072E33; margin-left: -14px; font-size: 17px">SI</span><span class="avatar" style="width: 46px; height: 46px; background: #DDD0FF; color: #2A1B4D; border: 3px solid #072E33; margin-left: -14px; font-size: 17px">RH</span></div>
+<span class="label">3 students waiting</span>
+</div>
+<a class="btn btn-amber" href="04-Stop.html">Check in students<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+
+</main>
+<script>
+const speed = document.getElementById('speed');
+const tick = setInterval(() => { speed.textContent = 28 + Math.round(Math.random() * 9); }, 900);
+function arrive() {
+  clearInterval(tick); speed.textContent = '0';
+  document.getElementById('screen').classList.add('arrived');
+  document.getElementById('turnDist').textContent = 'Arrived';
+  document.getElementById('turnText').textContent = 'Stop 3 · Gulshan 1';
+  document.getElementById('turnIcon').innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  document.getElementById('drivingPanel').classList.add('hidden');
+  document.getElementById('arrivedPanel').classList.remove('hidden');
+  navigator.vibrate && navigator.vibrate([20, 60, 20]);
+}
+const bus = document.getElementById('bus');
+bus.addEventListener('animationend', arrive);
+if (location.hash === '#arrived') {
+  document.querySelectorAll('.panel').forEach((p) => p.style.transition = 'none');
+  bus.style.animation = 'none'; bus.style.offsetDistance = '100%';
+  document.querySelector('.eat').style.animation = 'none'; document.querySelector('.eat').style.strokeDashoffset = '0';
+  arrive();
+}
+</script>
+</body>
+</html>

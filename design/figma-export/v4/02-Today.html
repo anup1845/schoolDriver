@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Driver · Today</title>
+<link rel="stylesheet" href="app.css">
+<style>
+@keyframes nudge { 0%, 70%, 100% { transform: translateX(0); } 35% { transform: translateX(14px); } }
+@keyframes bar { from { width: 0; } }
+.hero { background: var(--deep); color: #fff; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+.meter { height: 8px; border-radius: 4px; background: rgba(255,255,255,.16); overflow: hidden; }
+.meter span { display: block; height: 100%; width: 72%; border-radius: 4px; background: #5EEAD4; animation: bar 1.4s var(--out) .3s both; }
+.stop { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.stop + .stop { border-top: 1px solid var(--line); }
+.pin { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; background: var(--brand-soft); color: var(--brand); }
+.slider { position: relative; height: 72px; border-radius: 22px; background: var(--ink); overflow: hidden; touch-action: none; user-select: none; }
+.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 72px; background: var(--brand); }
+.slider .text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 60px; color: #fff; font-size: 19px; font-weight: 700; }
+.knob { position: absolute; left: 6px; top: 6px; width: 60px; height: 60px; border-radius: 17px; border: 0; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: grab; }
+.knob.idle svg { animation: nudge 2.4s ease-in-out 1s infinite; }
+.spring { transition: transform .6s var(--spring), width .6s var(--spring); }
+</style>
+</head>
+<body>
+<main class="phone">
+<div class="pad">
+
+<div class="row rise">
+<div class="grow"><div class="small">Tuesday, 9 December</div><div class="h2">Hi, Test Driver</div></div>
+<a class="icon-btn" href="07-Settings.html" aria-label="Profile and settings" style="border-radius: 50%; background: var(--deep); color: #fff; box-shadow: none; font-weight: 800; font-size: 17px">TD</a>
+</div>
+
+<section class="hero rise" style="--d: .06s" aria-label="Next trip">
+<div class="row" style="align-items: flex-start">
+<div class="grow">
+<div style="font-size: 15px; font-weight: 700; color: #A7F3E4; letter-spacing: .04em; text-transform: uppercase">Next trip · Drop</div>
+<div class="h1" style="margin-top: 8px">Gulshan<br>to Shyamoli</div>
+</div>
+<div style="text-align: right"><div class="big-num" id="mins">25</div><div style="font-size: 15px; font-weight: 700; color: #A7F3E4">min to go</div></div>
+</div>
+<div class="row" style="gap: 8px; flex-wrap: wrap">
+<span class="chip" style="background: rgba(255,255,255,.12); color: #fff">13:30 start</span>
+<span class="chip" style="background: rgba(255,255,255,.12); color: #fff">8 stops</span>
+<span class="chip" style="background: rgba(255,255,255,.12); color: #fff">18 students</span>
+</div>
+<div><div class="row" style="justify-content: space-between; font-size: 15px; font-weight: 700; color: #A7F3E4; margin-bottom: 8px"><span>Today</span><span>Pickup done · 1 of 2</span></div><div class="meter"><span></span></div></div>
+</section>
+
+<section class="card rise" style="--d: .12s; padding: 6px 18px">
+<div class="stop"><span class="pin">1</span><div class="grow"><div class="label">School gate</div><div class="small">Start · 13:30</div></div></div>
+<div class="stop"><span class="pin">2</span><div class="grow"><div class="label">Road 11, Banani</div><div class="small">4 students · 13:42</div></div></div>
+<div class="stop"><span class="pin">3</span><div class="grow"><div class="label">Gulshan 1</div><div class="small">3 students · 13:50</div></div><span class="small" style="color: var(--brand)">+5 more</span></div>
+</section>
+
+<a href="08-Permission.html" class="row rise" style="--d: .16s; background: var(--warn-soft); color: var(--warn); border-radius: 18px; padding: 14px 16px; font-weight: 700; font-size: 17px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+<span class="grow">Allow location all the time</span><span>Fix</span>
+</a>
+
+<div style="flex: 1"></div>
+<div class="slider rise" id="slider" style="--d: .2s">
+<div class="fill spring" id="fill"></div>
+<div class="text" id="text">Slide to start trip</div>
+<button class="knob idle spring" id="knob" aria-label="Start drop trip"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div>
+
+</div>
+</main>
+<script>
+const slider = document.getElementById('slider'), knob = document.getElementById('knob'), fill = document.getElementById('fill'), text = document.getElementById('text');
+let startX = 0, x = 0, dragging = false, moved = 0, finished = false;
+const max = () => slider.clientWidth - 60 - 12;
+function set(v) { x = v; knob.style.transform = `translateX(${v}px)`; fill.style.width = (v + 72) + 'px'; text.style.opacity = Math.max(0, 1 - v / (max() * .6)); }
+function finish() {
+  finished = true; set(max());
+  setTimeout(() => { text.style.opacity = 1; text.style.paddingLeft = '0'; text.textContent = 'Trip started'; knob.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'; navigator.vibrate && navigator.vibrate(30); }, 350);
+  setTimeout(() => location.href = '03-Drive.html', 1200);
+}
+knob.addEventListener('pointerdown', (e) => { if (finished) return; dragging = true; moved = 0; startX = e.clientX - x; knob.setPointerCapture(e.pointerId); knob.classList.remove('spring', 'idle'); fill.classList.remove('spring'); });
+knob.addEventListener('pointermove', (e) => { if (!dragging) return; const v = Math.min(max(), Math.max(0, e.clientX - startX)); moved = Math.max(moved, v); set(v); });
+function release() { if (!dragging) return; dragging = false; knob.classList.add('spring'); fill.classList.add('spring'); if (x > max() * .85) finish(); else { set(0); knob.classList.add('idle'); } }
+knob.addEventListener('pointerup', release); knob.addEventListener('pointercancel', release);
+knob.addEventListener('click', () => { if (!finished && moved < 6) finish(); });
+</script>
+</body>
+</html>

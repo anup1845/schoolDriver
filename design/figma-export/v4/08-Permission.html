@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Driver · Background location</title>
+<link rel="stylesheet" href="app.css">
+<style>
+@keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.art { position: relative; flex-shrink: 0; height: 180px; border-radius: 28px; background: var(--deep); overflow: hidden; }
+.mover { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--amber); border: 4px solid #fff; offset-path: path('M30 140 C100 140 110 60 180 70 S290 120 330 50'); animation: travel 4.5s cubic-bezier(.45,0,.55,1) infinite alternate; }
+.step { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 2px var(--line); transition: box-shadow .3s; }
+.step.now { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.badge { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex-shrink: 0; background: #E4EAE8; color: var(--ink-2); }
+.step.ok .badge { background: var(--ok-fill); color: #fff; }
+.step.now .badge { background: var(--ink); color: #fff; }
+</style>
+</head>
+<body>
+<main class="phone">
+<div class="pad" style="gap: 16px">
+
+<div class="row rise"><span class="grow"></span><a href="02-Today.html" class="label" style="color: var(--ink-2); padding: 10px 4px">Not now</a></div>
+
+<div class="art rise" style="--d: .04s">
+<svg width="350" height="180" viewBox="0 0 350 180" style="position: absolute; inset: 0" role="img" aria-label="The bus location keeps moving on the parents’ map">
+<path d="M30 140 C100 140 110 60 180 70 S290 120 330 50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12" stroke-linecap="round"/>
+<path d="M30 140 C100 140 110 60 180 70 S290 120 330 50" fill="none" stroke="#5EEAD4" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 12"/>
+</svg>
+<span class="mover" aria-hidden="true"></span>
+</div>
+
+<div class="rise" style="--d: .08s">
+<h1 class="h1" id="headline">Keep tracking with the screen off</h1>
+<p class="body" style="margin-top: 10px">Allow location <b style="color: var(--ink)">all the time</b> so parents still see the bus.</p>
+</div>
+
+<div class="rise" style="--d: .12s; display: flex; flex-direction: column; gap: 10px">
+<div class="step ok"><span class="badge">✓</span><span class="label">Allow while using the app</span></div>
+<div class="step now"><span class="badge">2</span><span class="label">Choose “Allow all the time”</span></div>
+<div class="step"><span class="badge">3</span><span class="label">Turn off battery saver</span></div>
+</div>
+
+<div style="flex: 1"></div>
+<button class="btn btn-dark rise" style="--d: .16s" id="go">Open location settings</button>
+
+</div>
+</main>
+<script>
+const steps = [...document.querySelectorAll('.step')], go = document.getElementById('go');
+let at = 1;
+go.onclick = () => {
+  if (at >= steps.length) { location.href = '02-Today.html'; return; }
+  steps[at].classList.remove('now'); steps[at].classList.add('ok'); steps[at].querySelector('.badge').textContent = '✓';
+  steps[at].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  at++; navigator.vibrate && navigator.vibrate(12);
+  if (at < steps.length) { steps[at].classList.add('now'); go.textContent = 'Open battery settings'; }
+  else { document.getElementById('headline').textContent = 'You’re all set'; go.textContent = 'Back to Today'; }
+};
+</script>
+</body>
+</html>

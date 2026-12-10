@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=880">
+<title>School Driver · Motion system</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes press{0%,40%,100%{transform:scale(1)}20%{transform:scale(.9)}30%{transform:scale(1.06)}}
+@keyframes sheet{0%,15%{transform:translateY(100%)}45%,80%{transform:translateY(0)}100%{transform:translateY(100%)}}
+@keyframes glide{0%{offset-distance:0%}100%{offset-distance:100%}}
+@keyframes draw{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
+@keyframes pop{0%,10%{transform:scale(0)}30%{transform:scale(1.15)}40%,90%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes count{0%{width:0}60%,100%{width:100%}}
+@keyframes ping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes swipe{0%,15%{transform:translateX(0)}45%{transform:translateX(70px) rotate(2deg)}60%,100%{transform:translateX(0)}}
+.ease-spring{animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+</style>
+
+</head>
+<body style="margin:0;background:#020B0D">
+<div style="width: 880px; min-height: 980px; box-sizing: border-box; background: #05161A; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #E6FFFB; padding: 40px; display: flex; flex-direction: column; gap: 22px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+<div>
+<div style="font-size: 17px; font-weight: 800; letter-spacing: 1.4px; color: #34DCC7">DRIVER PANEL · MOTION SYSTEM</div>
+<h1 style="margin: 6px 0 0; font-size: 40px; font-weight: 800; letter-spacing: -0.6px">Calm while driving, lively when stopped</h1>
+</div>
+<p style="margin: 0; max-width: 340px; font-size: 18px; line-height: 1.5; color: #D3E0E1">Motion confirms an action or shows the bus moving. Nothing animates for decoration while the bus is moving. Every motion has a haptic at the moment it settles, and turns off with the phone’s Reduce Motion setting.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; display: flex; align-items: center; justify-content: center"><span class="ease-spring" style="width: 120px; height: 44px; border-radius: 14px; background: #FFB74D; color: #05161A; font-weight: 800; font-size: 19px; display: flex; align-items: center; justify-content: center; animation: press 1.6s infinite">Press</span></div>
+<div style="font-size: 21px; font-weight: 800">Press spring</div>
+<div style="font-size: 17px; color: #D3E0E1">Buttons, knobs · 120 ms down, 450 ms spring back · haptic: light</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">Curves.easeOutBack<br>.scale(.92 → 1)</div>
+</div>
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; overflow: hidden; position: relative"><div class="ease-spring" style="position: absolute; left: 12px; right: 12px; bottom: 0; height: 64px; border-radius: 16px 16px 0 0; background: #FFB74D; animation: sheet 2.8s infinite"></div></div>
+<div style="font-size: 21px; font-weight: 800">Sheet rise</div>
+<div style="font-size: 17px; color: #D3E0E1">Arrival sheet, dialogs · 700 ms, slight overshoot · haptic: medium</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">SpringDescription(<br>mass 1, stiffness 380, damping 24)</div>
+</div>
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; position: relative; overflow: hidden">
+<svg width="158" height="110" viewBox="0 0 158 110" style="position: absolute; inset: 0" aria-hidden="true"><path d="M14 90 Q14 50 54 50 L104 50 Q144 50 144 20" fill="none" stroke="#34DCC7" stroke-width="5" stroke-linecap="round"/></svg>
+<div style="position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; offset-path: path('M14 90 Q14 50 54 50 L104 50 Q144 50 144 20'); offset-rotate: auto 90deg; animation: glide 3s linear infinite"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#FFB74D" stroke="#fff" stroke-width="2"/><path d="M11 5 L15 15 L11 13 L7 15 Z" fill="#05161A"/></svg></div>
+</div>
+<div style="font-size: 21px; font-weight: 800">Bus glide</div>
+<div style="font-size: 17px; color: #D3E0E1">Between GPS fixes · 1000 ms linear · rotates to heading</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">LatLng.lerp + bearing<br>Curves.linear</div>
+</div>
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; display: flex; align-items: center; justify-content: center"><svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true"><path d="M8 60 C34 60 36 18 70 22 S112 56 132 10" fill="none" stroke="#0F3D3E" stroke-width="6" stroke-linecap="round"/><path d="M8 60 C34 60 36 18 70 22 S112 56 132 10" fill="none" stroke="#34DCC7" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" style="animation: draw 2.6s cubic-bezier(.65,0,.35,1) infinite"/></svg></div>
+<div style="font-size: 21px; font-weight: 800">Route draw</div>
+<div style="font-size: 17px; color: #D3E0E1">Route previews, trip recap · 2000 ms ease in-out</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">PathMetric.extractPath<br>Curves.easeInOutCubic</div>
+</div>
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; overflow: hidden; display: flex; align-items: center; padding: 0 12px; position: relative">
+<div style="position: absolute; inset: 22px 12px; border-radius: 14px; background: #8FCF6A"></div>
+<div class="ease-spring" style="position: relative; flex: 1; height: 66px; border-radius: 14px; background: #0F3D3E; display: flex; align-items: center; gap: 10px; padding: 0 12px; animation: swipe 2.4s infinite"><span style="width: 34px; height: 34px; border-radius: 12px; background: #99F6E4"></span><span style="width: 60px; height: 10px; border-radius: 5px; background: #D3E0E1"></span></div>
+</div>
+<div style="font-size: 21px; font-weight: 800">Swipe check-in</div>
+<div style="font-size: 17px; color: #D3E0E1">Follows finger 1:1 · past 90 px commits · otherwise springs back</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">Dismissible / Draggable<br>threshold 0.25</div>
+</div>
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; display: flex; align-items: center; justify-content: center"><span class="ease-spring" style="width: 56px; height: 56px; border-radius: 28px; background: #8FCF6A; display: flex; align-items: center; justify-content: center; animation: pop 2s infinite"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#05161A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+<div style="font-size: 21px; font-weight: 800">Success pop</div>
+<div style="font-size: 17px; color: #D3E0E1">Marked, trip ended · 500 ms scale + 450 ms check draw · haptic: success</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">.animate().scale(<br>curve: Curves.elasticOut)</div>
+</div>
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; display: flex; align-items: center; justify-content: center; position: relative"><span style="position: absolute; width: 30px; height: 30px; border-radius: 15px; background: #FFB74D; animation: ping 1.8s ease-out infinite"></span><span style="width: 22px; height: 22px; border-radius: 11px; background: #FFB74D; border: 3px solid #fff; position: relative"></span></div>
+<div style="font-size: 21px; font-weight: 800">Geofence pulse</div>
+<div style="font-size: 17px; color: #D3E0E1">Arrived at a stop, live GPS dot · 1800 ms loop, ease-out</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">PulseDot (exists)<br>repeat(), Curves.easeOut</div>
+</div>
+
+<div style="background: #072E33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 110px; border-radius: 16px; background: #0A2226; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 16px">
+<div style="height: 8px; border-radius: 4px; background: #0F3D3E; overflow: hidden"><div style="height: 8px; background: #34DCC7; animation: count 2.4s cubic-bezier(.33,1,.68,1) infinite"></div></div>
+<div style="height: 8px; border-radius: 4px; background: #0F3D3E; overflow: hidden; width: 70%"><div style="height: 8px; background: #FFB74D; animation: count 2.4s cubic-bezier(.33,1,.68,1) .15s infinite"></div></div>
+</div>
+<div style="font-size: 21px; font-weight: 800">Count up</div>
+<div style="font-size: 17px; color: #D3E0E1">Trip stats, progress rings · 1400 ms ease-out cubic</div>
+<div class="mono" style="font-size: 13.5px; overflow-wrap: anywhere; color: #99F6E4; background: #05161A; border-radius: 10px; padding: 8px; line-height: 1.5">TweenAnimationBuilder&lt;int&gt;<br>Curves.easeOutCubic</div>
+</div>
+
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<div style="border: 1px solid #4A7F7C; border-radius: 18px; padding: 14px 16px"><div style="font-size: 19px; font-weight: 800">Motion lock</div><div style="font-size: 17px; line-height: 1.5; color: #D3E0E1; margin-top: 4px">Above 10 km/h: big text only, controls locked. Marking unlocks when the bus stops.</div></div>
+<div style="border: 1px solid #4A7F7C; border-radius: 18px; padding: 14px 16px"><div style="font-size: 19px; font-weight: 800">Glanceable at 1 m</div><div style="font-size: 17px; line-height: 1.5; color: #D3E0E1; margin-top: 4px">The phone sits on a dashboard mount: next stop at 22 px or more, numbers at 28 px or more, touch targets at least 48 px.</div></div>
+<div style="border: 1px solid #4A7F7C; border-radius: 18px; padding: 14px 16px"><div style="font-size: 19px; font-weight: 800">Reduce motion</div><div style="font-size: 17px; line-height: 1.5; color: #D3E0E1; margin-top: 4px">MediaQuery.disableAnimations → fades only, 150 ms. Haptics stay.</div></div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>DriveMode</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#007E7A}a:hover{color:#0B3D3B}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.8);opacity:0}}
+.halo{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+.num{font-variant-numeric:tabular-nums}
+</style>
+
+</head>
+<body>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #EEF0F2; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #06141B">
+
+<svg viewBox="0 0 390 844" width="390" height="844" style="position: absolute; inset: 0" role="img" aria-label="Map: the bus is between stop 2 and stop 3 on the road route">
+<path d="M330 0 C300 160 380 260 350 420 C330 520 390 600 390 640 L390 0 Z" fill="#B9DEFF"/>
+<rect x="196" y="410" width="80" height="120" rx="10" fill="#CFEFD9"/>
+<g stroke="#FFFFFF" stroke-linecap="round">
+<path d="M0 130 H390 M0 250 H390 M0 360 H390 M0 580 H390 M0 690 H390 M0 790 H390" stroke-width="9"/>
+<path d="M60 0 V844 M150 0 V844 M300 0 V844" stroke-width="9"/>
+<path d="M0 190 H330 M0 470 H200 M0 640 H390 M105 0 V844 M230 0 V400 M230 540 V844" stroke-width="4"/>
+</g>
+<path d="M-20 540 L420 300" stroke="#FFF2D9" stroke-width="16"/>
+<path d="M60 860 L60 690 L150 690 L150 480" fill="none" stroke="#9BA8AB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 480 L150 360 L300 360 L300 250 L330 160 L330 -10" fill="none" stroke="#0B3D3B" stroke-opacity=".5" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 480 L150 360 L300 360 L300 250 L330 160 L330 -10" fill="none" stroke="#007E7A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="12" text-anchor="middle">
+<circle cx="60" cy="690" r="12" fill="#9BA8AB" stroke="#FFFFFF" stroke-width="3"/><text x="60" y="694" fill="#FFFFFF">2</text>
+<circle cx="150" cy="360" r="14" fill="#007E7A" stroke="#FFFFFF" stroke-width="3"/><text x="150" y="364" fill="#FFFFFF">3</text>
+<circle cx="300" cy="250" r="12" fill="#007E7A" stroke="#FFFFFF" stroke-width="3"/><text x="300" y="254" fill="#FFFFFF">4</text>
+</g>
+<circle class="halo" cx="150" cy="480" r="26" fill="#FFB74D" fill-opacity=".45"/>
+<circle cx="150" cy="480" r="20" fill="#FFFFFF"/>
+<circle cx="150" cy="480" r="16" fill="#FFB74D"/>
+<path d="M150 444 L159 458 L141 458 Z" fill="#0B3D3B"/>
+<g transform="translate(141 471)" fill="none" stroke="#0B3D3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="16" height="12" rx="3"/><path d="M1 8h16M5 16v-3M13 16v-3"/></g>
+</svg>
+
+<div style="position: absolute; top: 56px; left: 16px; right: 16px; display: flex; align-items: center; gap: 8px">
+<a href="Main.html" aria-label="Back to Today" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; color: #06141B; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(6,20,27,.14)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div style="flex: 1; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; box-shadow: 0 4px 14px rgba(6,20,27,.14)">Gulshan → Shyamoli</div>
+<div style="height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 13px; font-weight: 800; color: #2E5D2C; box-shadow: 0 4px 14px rgba(6,20,27,.14)"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2E5D2C"></span>Live</div>
+</div>
+
+<div style="position: absolute; top: 112px; left: 16px; right: 16px; background: #0B3D3B; color: #FFFFFF; border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(6,20,27,.25)">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="width: 48px; height: 48px; border-radius: 16px; background: #FFB74D; color: #0B3D3B; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #99F6E4">NEXT STOP · 3 OF 8</div>
+<div style="font-size: 24px; font-weight: 800; letter-spacing: -0.3px">Gulshan 1</div>
+</div>
+<div style="text-align: right">
+<div class="num" style="font-size: 26px; font-weight: 800; line-height: 1">4<span style="font-size: 14px"> min</span></div>
+<div class="num" style="font-size: 13px; color: #CDEBE7; margin-top: 4px">1.2 km</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px" role="img" aria-label="2 stops done, stop 3 next, 5 to go">
+<span style="height: 6px; border-radius: 3px; background: #34DCC7"></span><span style="height: 6px; border-radius: 3px; background: #34DCC7"></span><span style="height: 6px; border-radius: 3px; background: #FFB74D"></span><span style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.2)"></span><span style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.2)"></span><span style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.2)"></span><span style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.2)"></span><span style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.2)"></span>
+</div>
+</div>
+
+<div style="position: absolute; right: 16px; top: 400px; display: flex; flex-direction: column; gap: 10px">
+<button aria-label="Show whole route" style="width: 48px; height: 48px; border-radius: 16px; border: 0; background: #FFFFFF; color: #06141B; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(6,20,27,.14); cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg></button>
+<button aria-label="Follow the bus" style="width: 48px; height: 48px; border-radius: 16px; border: 0; background: #007E7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(6,20,27,.14); cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #F8FFFE; border-radius: 28px 28px 0 0; box-shadow: 0 -8px 30px rgba(6,20,27,.18); padding: 8px 16px 30px; display: flex; flex-direction: column; gap: 14px">
+<button aria-label="Show upcoming stops" style="align-self: center; width: 80px; height: 24px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="width: 40px; height: 5px; border-radius: 3px; background: #9BA8AB"></span></button>
+
+<div style="display: flex; align-items: center; gap: 10px; background: #E6FFFB; border-radius: 14px; padding: 10px 12px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007E7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg>
+<span class="num" style="font-size: 13px; font-weight: 700; color: #0B3D3B">Driving 32 km/h · marking opens when you stop</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="display: flex">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: #99F6E4; color: #0B3D3B; border: 2px solid #F8FFFE; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">AR</span>
+<span style="width: 36px; height: 36px; border-radius: 18px; background: #FFE0B2; color: #3D1F00; border: 2px solid #F8FFFE; margin-left: -10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">SI</span>
+<span style="width: 36px; height: 36px; border-radius: 18px; background: #DDD0FF; color: #2A1B4D; border: 2px solid #F8FFFE; margin-left: -10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">RH</span>
+</div>
+<div style="flex: 1"><div style="font-size: 16px; font-weight: 800">3 students at Gulshan 1</div><div style="font-size: 13px; color: #4A5C6A">1 guardian note · not riding today</div></div>
+</div>
+
+
+
+<div style="display: flex; gap: 10px">
+<button aria-label="SOS, press and hold" style="width: 60px; height: 60px; border-radius: 20px; border: 0; background: #D4193C; color: #FFFFFF; font-size: 14px; font-weight: 800; cursor: pointer; flex-shrink: 0">SOS</button>
+<a href="StopMarking.html" style="flex: 1; height: 60px; border-radius: 20px; background: #007E7A; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Arrived at stop</a>
+</div>
+</div>
+
+</div>
+</body>
+</html>

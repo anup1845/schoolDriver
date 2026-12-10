@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Driver · Settings</title>
+<link rel="stylesheet" href="app.css">
+<style>
+.seg { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 56px; padding: 4px; border-radius: 16px; background: #E4EAE8; }
+.seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(11,31,30,.12); transition: transform .45s var(--spring); }
+.seg button { position: relative; border: 0; background: transparent; font-size: 17px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { color: var(--ink); }
+.item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.item + .item { border-top: 1px solid var(--line); }
+.group { display: flex; flex-direction: column; gap: 8px; }
+</style>
+</head>
+<body>
+<main class="phone">
+<div class="pad" style="gap: 20px">
+
+<div class="row rise">
+<a class="icon-btn" href="02-Today.html" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<h1 class="h1 grow" style="font-size: 30px">Settings</h1>
+</div>
+
+<div class="row rise" style="--d: .04s; gap: 16px">
+<div class="avatar" style="width: 68px; height: 68px; background: var(--deep); color: #fff; font-size: 22px">TD</div>
+<div class="grow"><div class="h2" style="font-size: 24px">Test Driver</div><div class="small">VIP bus · GA-120-589</div></div>
+</div>
+
+<section class="group rise" style="--d: .08s"><div class="over">Language</div>
+<div class="seg" style="--n: 2" data-seg><span class="thumb"></span><button aria-pressed="true">English</button><button aria-pressed="false" lang="ar">العربية</button></div></section>
+
+<section class="group rise" style="--d: .12s"><div class="over">Appearance</div>
+<div class="seg" style="--n: 3" data-seg><span class="thumb"></span><button aria-pressed="true">Light</button><button aria-pressed="false">Dark</button><button aria-pressed="false">Auto</button></div></section>
+
+<section class="group rise" style="--d: .16s"><div class="over">Tracking</div>
+<div class="card" style="padding: 0">
+<a class="item" href="08-Permission.html"><div class="grow"><div class="label">Location</div><div class="small">Only while using</div></div><span class="chip warn">Fix</span></a>
+<div class="item"><div class="grow"><div class="label">Battery saver</div><div class="small">GPS won’t pause</div></div><span class="chip ok">Off</span></div>
+<div class="item"><div class="grow"><div class="label">School server</div><div class="small">demoschool</div></div><span class="chip ok">Online</span></div>
+</div></section>
+
+<div style="flex: 1"></div>
+<button class="btn btn-line rise" style="--d: .2s; color: var(--bad)">Log out</button>
+
+</div>
+</main>
+<script>
+document.querySelectorAll('[data-seg]').forEach((seg) => {
+  const buttons = [...seg.querySelectorAll('button')], thumb = seg.querySelector('.thumb');
+  const place = () => { const i = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true'); thumb.style.transform = `translateX(${i * 100}%)`; };
+  buttons.forEach((b) => b.onclick = () => { buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); place(); navigator.vibrate && navigator.vibrate(8); });
+  place();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Driver · Trip complete</title>
+<link rel="stylesheet" href="app.css">
+<style>
+@keyframes halo { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.8); opacity: 0; } }
+.stat { padding: 18px; border-radius: 24px; }
+.stat .v { font-size: 40px; line-height: 1.05; margin-top: 6px; }
+.stat .u { font-size: 19px; color: var(--muted); font-weight: 800; }
+</style>
+</head>
+<body>
+<main class="phone">
+<div class="pad" style="padding-top: 72px">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+<div id="burst" style="position: relative; width: 132px; height: 132px">
+<span style="position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: halo 2.2s ease-out .6s infinite"></span>
+<span class="avatar pop" style="position: absolute; inset: 0; background: var(--green)" role="img" aria-label="Trip complete"><svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#05161A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation: draw .45s ease-out .45s forwards"/></svg></span>
+</div>
+<div class="rise" style="--d: .3s">
+<h1 class="h1">Drop trip complete</h1>
+<p class="body muted" style="margin: 8px 0 0">Every student is home. Great driving!</p>
+</div>
+</div>
+
+<div class="rise" style="--d: .45s; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div class="card stat"><div class="caption">Duration</div><div class="v num"><span data-to="48">0</span><span class="u"> min</span></div></div>
+<div class="card stat"><div class="caption">Distance</div><div class="v num"><span data-to="11.2" data-dec="1">0</span><span class="u"> km</span></div></div>
+<div class="card stat"><div class="caption">Dropped</div><div class="v num"><span data-to="17">0</span><span class="u"> / 18</span></div><div style="font-size: 17px; font-weight: 800; color: var(--amber); margin-top: 2px">1 absent</div></div>
+<div class="card stat"><div class="caption">Stops</div><div class="v num"><span data-to="8">0</span><span class="u"> / 8</span></div><div style="font-size: 17px; font-weight: 800; color: var(--green); margin-top: 2px">All visited</div></div>
+</div>
+
+<div class="card rise row" style="--d: .6s; padding: 16px; gap: 14px; border-radius: 24px">
+<svg width="100" height="60" viewBox="0 0 100 60" role="img" aria-label="Route driven"><path d="M8 52 C24 52 28 24 46 26 S70 46 78 28 S90 10 94 8" fill="none" stroke="#0F3D3E" stroke-width="7" stroke-linecap="round"/><path d="M8 52 C24 52 28 24 46 26 S70 46 78 28 S90 10 94 8" fill="none" stroke="#34DCC7" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation: draw 1.6s cubic-bezier(.65,0,.35,1) .9s forwards"/><circle cx="8" cy="52" r="5" fill="#8FCF6A"/><circle cx="94" cy="8" r="5" fill="#FFA3AE"/></svg>
+<div class="grow"><div class="label">All locations sent</div><div class="caption">Parents saw the bus live the whole way</div></div>
+</div>
+
+<div style="flex: 1"></div>
+<a class="btn btn-amber rise" href="02-Today.html" style="--d: .75s">Back to Today</a>
+
+</div>
+</main>
+<script>
+// Count-up numbers (ease-out cubic, 1.4 s).
+const start = Date.now() + 500;
+const nums = [...document.querySelectorAll('[data-to]')];
+const timer = setInterval(() => {
+  const t = Math.min(1, Math.max(0, (Date.now() - start) / 1400)), e = 1 - Math.pow(1 - t, 3);
+  nums.forEach((n) => { const to = parseFloat(n.dataset.to); n.textContent = (to * e).toFixed(+(n.dataset.dec || 0)); });
+  if (t >= 1) clearInterval(timer);
+}, 16);
+// Confetti burst from the tick.
+const burst = document.getElementById('burst'), colors = ['#FFB74D', '#34DCC7', '#8FCF6A', '#FFA3AE', '#99F6E4', '#F2FFFD'];
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement('span'), a = (i / 26) * Math.PI * 2, r = 100 + (i % 4) * 28;
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = `position:absolute;left:62px;top:60px;width:${8 + (i % 3) * 2}px;height:${12 + (i % 2) * 4}px;border-radius:3px;background:${colors[i % colors.length]};pointer-events:none`;
+    burst.appendChild(c);
+    c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r + 70}px) rotate(${360 + i * 40}deg)`, opacity: 0 }], { duration: 1500 + (i % 5) * 120, delay: 300 + (i % 4) * 40, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'both' });
+  }
+}
+</script>
+</body>
+</html>

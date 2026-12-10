@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Driver · Check in at stop</title>
+<link rel="stylesheet" href="app.css">
+<style>
+.sw { position: relative; border-radius: 26px; overflow: hidden; }
+.under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-size: 20px; font-weight: 800; color: var(--amber-ink); }
+.under span { display: flex; align-items: center; gap: 8px; opacity: 0; }
+.face { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: 14px; display: flex; flex-direction: column; gap: 12px; touch-action: pan-y; cursor: grab; user-select: none; }
+.face.spring { transition: transform .6s var(--spring), background .3s, border-color .3s; }
+.face.boarded { background: #0E2E22; border-color: #5E9445; cursor: default; }
+.face.absent { background: #2A1218; border-color: #A34A58; cursor: default; }
+.mini { width: 46px; height: 46px; border-radius: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .15s var(--spring); }
+.mini:active { transform: scale(.9); }
+#toast { transition: transform .45s var(--spring), opacity .3s; }
+#toast.off { transform: translateY(30px); opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<main class="phone">
+<div class="pad" style="gap: 16px">
+
+<div class="row rise" style="gap: 14px">
+<a class="icon-btn" href="03-Drive.html" aria-label="Back to drive mode"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div class="grow"><div class="eyebrow">Stop 3 of 8 · Pickup</div><h1 class="h1" style="font-size: 32px">Gulshan 1</h1></div>
+<div style="position: relative; width: 72px; height: 72px; flex-shrink: 0" role="img" id="ringBox" aria-label="0 of 3 checked in">
+<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="#0F3D3E" stroke-width="8"/><circle id="ring" cx="36" cy="36" r="30" fill="none" stroke="#FFB74D" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 36 36)" style="transition: stroke-dashoffset .8s var(--spring), stroke .3s"/></svg>
+<div class="num" id="count" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px">0/3</div>
+</div>
+</div>
+
+<div class="row rise" style="--d: .06s; justify-content: space-between; font-size: 17px; font-weight: 800; color: var(--muted); padding: 0 4px">
+<span class="row" style="gap: 6px; color: var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Absent</span>
+<span>Swipe a card</span>
+<span class="row" style="gap: 6px; color: var(--green)">Boarded<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</div>
+
+<div id="list" style="display: flex; flex-direction: column; gap: 12px"></div>
+
+<div style="flex: 1"></div>
+
+<div id="toast" class="row off" role="status" style="background: #E6FFFB; color: var(--amber-ink); border-radius: 20px; padding: 8px 8px 8px 18px">
+<span id="toastText" class="grow" style="font-size: 19px; font-weight: 800">Marked</span>
+<button class="btn" id="undo" style="height: 48px; padding: 0 18px; border-radius: 14px; background: var(--amber-ink); color: #E6FFFB; font-size: 18px">Undo</button>
+</div>
+
+<div id="actions"></div>
+
+</div>
+</main>
+<script>
+const people = [
+  { id: 'ar', name: 'Ayaan Rahman', initials: 'AR', detail: 'Class 4 · Seat 12', bg: '#99F6E4', fg: '#0B3D3B' },
+  { id: 'si', name: 'Sara Islam', initials: 'SI', detail: 'Class 2 · Seat 3', bg: '#FFE0B2', fg: '#3D1F00', note: 'Not riding today — dentist.' },
+  { id: 'rh', name: 'Rafi Hasan', initials: 'RH', detail: 'Class 6 · Seat 18', bg: '#DDD0FF', fg: '#2A1B4D' }
+];
+let marks = {}, last = null, toastTimer, first = true;
+const check = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const cross = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+function card(p, i) {
+  const m = marks[p.id];
+  const status = m === 'boarded'
+    ? `<span class="mini pop" style="background: var(--green); color: var(--amber-ink); cursor: default" role="img" aria-label="Boarded">${check}</span>`
+    : m === 'absent'
+    ? `<span class="mini pop" style="background: var(--red); color: #5B0A14; cursor: default" role="img" aria-label="Absent">${cross}</span>`
+    : `<div class="row" style="gap: 8px"><button class="mini" data-mark="absent" data-id="${p.id}" aria-label="Mark ${p.name} absent" style="border: 2px solid #A34A58; background: transparent; color: var(--red)">${cross}</button><button class="mini" data-mark="boarded" data-id="${p.id}" aria-label="Mark ${p.name} boarded" style="border: 0; background: var(--green); color: var(--amber-ink)">${check}</button></div>`;
+  const note = p.note && !m ? `<div style="background: rgba(255,183,77,.14); color: #FFE0B2; border-radius: 16px; padding: 10px 14px; font-size: 17px; font-weight: 700">Guardian: “${p.note}”</div>` : '';
+  return `<div class="sw ${first ? 'rise' : ''}" style="--d: ${i * .07}s" data-id="${p.id}">
+    <div class="under"><span data-hint="boarded">${check}Boarded</span><span data-hint="absent">Absent${cross}</span></div>
+    <div class="face spring ${m || ''}">
+      <div class="row" style="gap: 12px">
+        <span class="avatar" style="width: 50px; height: 50px; border-radius: 17px; background: ${p.bg}; color: ${p.fg}; font-size: 20px">${p.initials}</span>
+        <div class="grow"><div style="font-size: 21px; font-weight: 800; line-height: 1.2">${p.name}</div><div class="caption" style="white-space: nowrap">${p.detail}</div></div>
+        ${status}
+      </div>${note}
+    </div></div>`;
+}
+
+function render() {
+  document.getElementById('list').innerHTML = people.map(card).join('');
+  first = false;
+  const done = people.filter((p) => marks[p.id]).length, all = done === people.length;
+  const ring = document.getElementById('ring');
+  ring.style.strokeDashoffset = 100 - done / people.length * 100;
+  ring.style.stroke = all ? '#8FCF6A' : '#FFB74D';
+  document.getElementById('count').textContent = `${done}/3`;
+  document.getElementById('ringBox').setAttribute('aria-label', `${done} of 3 checked in`);
+  document.getElementById('actions').innerHTML = all
+    ? `<div class="row pop" style="gap: 10px"><a class="btn btn-ghost" href="06-Complete.html">End trip</a><a class="btn btn-amber grow" href="03-Drive.html">Depart<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>`
+    : `<button class="btn btn-ghost" id="rest" style="width: 100%; border-color: var(--teal); color: var(--teal)">Mark the rest boarded (${people.length - done})</button>`;
+  bind();
+}
+
+function mark(next, text) {
+  last = { ...marks }; marks = next;
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = text;
+  t.classList.remove('off'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('off'), 4000);
+  navigator.vibrate && navigator.vibrate(18);
+  render();
+}
+const nameOf = (id) => people.find((p) => p.id === id).name.split(' ')[0];
+
+function bind() {
+  document.querySelectorAll('[data-mark]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); mark({ ...marks, [b.dataset.id]: b.dataset.mark }, `${nameOf(b.dataset.id)} marked ${b.dataset.mark}`); });
+  const rest = document.getElementById('rest');
+  if (rest) rest.onclick = () => { const n = { ...marks }; people.forEach((p) => { if (!n[p.id]) n[p.id] = 'boarded'; }); mark(n, 'Everyone left marked boarded'); };
+  document.querySelectorAll('.sw').forEach((sw) => {
+    const id = sw.dataset.id, face = sw.querySelector('.face'), under = sw.querySelector('.under');
+    if (marks[id]) return;
+    let x0 = 0, dx = 0, active = false;
+    face.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; active = true; x0 = e.clientX; dx = 0; face.setPointerCapture(e.pointerId); face.classList.remove('spring'); });
+    face.addEventListener('pointermove', (e) => {
+      if (!active) return; dx = Math.max(-170, Math.min(170, e.clientX - x0));
+      face.style.transform = `translateX(${dx}px) rotate(${dx / 55}deg)`;
+      under.style.background = dx >= 0 ? 'var(--green)' : 'var(--red)';
+      under.querySelector('[data-hint=boarded]').style.opacity = Math.min(1, Math.max(0, dx / 90));
+      under.querySelector('[data-hint=absent]').style.opacity = Math.min(1, Math.max(0, -dx / 90));
+    });
+    const end = () => { if (!active) return; active = false; face.classList.add('spring'); face.style.transform = '';
+      if (dx > 90) mark({ ...marks, [id]: 'boarded' }, `${nameOf(id)} marked boarded`);
+      else if (dx < -90) mark({ ...marks, [id]: 'absent' }, `${nameOf(id)} marked absent`); };
+    face.addEventListener('pointerup', end); face.addEventListener('pointercancel', end);
+  });
+}
+
+document.getElementById('undo').onclick = () => { if (last) { marks = last; last = null; render(); } document.getElementById('toast').classList.add('off'); };
+if (location.hash === '#marked') marks = { ar: 'boarded', si: 'absent' };
+if (location.hash === '#done') marks = { ar: 'boarded', si: 'absent', rh: 'boarded' };
+render();
+</script>
+</body>
+</html>

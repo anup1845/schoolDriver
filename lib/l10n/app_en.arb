@@ -1,0 +1,313 @@
+{
+  "@@locale": "en",
+  "appTitle": "School Driver",
+  "splashTagline": "Safe rides, every day",
+  "loginTitle": "Welcome back, Driver",
+  "loginSubtitle": "Sign in to see your duties and start your trip.",
+  "emailOrUsername": "Email or username",
+  "password": "Password",
+  "signIn": "Sign in",
+  "fieldRequired": "This field is required",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "todaysDuties": "Today's duties",
+  "noSchedulesTitle": "No duties today",
+  "noSchedulesMessage": "You have no schedules assigned for today. Pull down to refresh.",
+  "studentsCount": "{count, plural, =0{No students} =1{1 student} other{{count} students}}",
+  "@studentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickup": "Pickup",
+  "drop": "Drop",
+  "pickupTrip": "Pickup trip",
+  "dropTrip": "Drop trip",
+  "statusPending": "Pending",
+  "statusRunning": "Running",
+  "statusCompleted": "Completed",
+  "startTrip": "Start",
+  "continueTrip": "Continue",
+  "tripInProgress": "Trip in progress",
+  "tripInProgressSubtitle": "Tap to return to your running trip",
+  "open": "Open",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "start": "Start",
+  "done": "Done",
+  "allow": "Allow",
+  "notNow": "Not now",
+  "openSettings": "Open settings",
+  "errorNetwork": "No internet connection. Check your network and try again.",
+  "errorServer": "Something went wrong on the server. Please try again.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "errorSessionExpired": "Your session has expired. Please sign in again.",
+  "errorAccessDenied": "Access denied. Please sign in with a driver account.",
+  "startTripConfirmTitle": "Start {type}?",
+  "@startTripConfirmTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "startTripConfirmMessage": "The bus position will be shared with the school every 10 seconds until you end the trip.",
+  "permissionLocationTitle": "Location access needed",
+  "permissionLocationMessage": "To share the bus position, allow location access \"All the time\". A trip cannot be tracked without it.",
+  "permissionDeniedForever": "Location permission is blocked. Open settings and allow location \"All the time\".",
+  "permissionWhileInUseOnly": "Location is allowed only while the app is open. Choose \"Allow all the time\" so tracking continues when the screen is off.",
+  "locationServiceDisabled": "Location services are turned off. Turn them on to track the trip.",
+  "batteryTitle": "Keep tracking reliable",
+  "batteryMessage": "Turn off battery optimisation for this app so GPS keeps working while the screen is off.",
+  "studentsMarked": "{marked} / {total} students marked",
+  "@studentsMarked": {
+    "placeholders": {
+      "marked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "endTrip": "End trip",
+  "endTripConfirmTitle": "End this trip?",
+  "endTripConfirmMessage": "GPS sharing will stop for this trip.",
+  "endTripUnmarkedWarning": "{count, plural, =1{1 student is not marked yet.} other{{count} students are not marked yet.}}",
+  "@endTripUnmarkedWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "absent": "Absent",
+  "notRidingToday": "Not riding today",
+  "change": "Change",
+  "absentSheetTitle": "Mark {name} absent",
+  "@absentSheetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "absentNoteHint": "Add a note (optional)",
+  "absentReasonNotAtStop": "Not at the stop",
+  "absentReasonGuardianInformed": "Guardian informed",
+  "absentReasonSick": "Sick",
+  "markAbsent": "Mark absent",
+  "searchStudents": "Search students",
+  "noStudentsTitle": "No students on this trip",
+  "noSearchResults": "No students match \"{query}\"",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "callGuardian": "Call guardian",
+  "stopNumber": "Stop {number}",
+  "@stopNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rollNo": "Roll {roll}",
+  "@rollNo": {
+    "placeholders": {
+      "roll": {
+        "type": "String"
+      }
+    }
+  },
+  "leftCount": "{count} left",
+  "@leftCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gpsLive": "GPS live",
+  "gpsStarting": "Starting GPS…",
+  "gpsWaiting": "Waiting for GPS signal",
+  "gpsOffline": "Offline · {count} points saved",
+  "@gpsOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gpsPermissionMissing": "Location permission missing",
+  "gpsStopped": "GPS stopped",
+  "lastSync": "Synced {time}",
+  "@lastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tripStartedAt": "Started {time}",
+  "@tripStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "centerOnBus": "Center on bus",
+  "showMap": "Show map",
+  "hideMap": "Hide map",
+  "tripEndedTitle": "Trip completed",
+  "tripEndedMessage": "Great job! GPS sharing has stopped.",
+  "unmarkedTitle": "Check the bus",
+  "unmarkedMessage": "These students were not marked. Please check the bus before leaving:",
+  "tripEndedByServer": "This trip is no longer running. GPS sharing has stopped.",
+  "sos": "SOS",
+  "sosTitle": "Emergency SOS",
+  "sosDescription": "School staff will be alerted immediately with your current location.",
+  "sosMessageHint": "What happened? (optional)",
+  "sosHoldToSend": "Hold for 2 seconds to send",
+  "sosSending": "Sending SOS…",
+  "sosSent": "SOS sent. School staff have been alerted.",
+  "settings": "Settings",
+  "language": "Language",
+  "english": "English",
+  "arabic": "العربية",
+  "permissions": "Permissions",
+  "locationAlways": "Location: all the time",
+  "batteryOptimization": "Battery optimisation off",
+  "notifications": "Notifications",
+  "granted": "Allowed",
+  "notGranted": "Not allowed",
+  "logout": "Log out",
+  "logoutConfirm": "Log out of this device?",
+  "logoutTripRunningWarning": "A trip is running. Logging out stops GPS sharing.",
+  "routeMap": "Route map",
+  "roadRouteUnavailable": "Road route unavailable, showing straight lines",
+  "fullScreenMap": "Full-screen map",
+  "showWholeRoute": "Show whole route",
+  "loginHeadline": "Ready for today's route?",
+  "schoolServer": "School server",
+  "serverHint": "e.g. https://yourschool.com",
+  "serverDescription": "The web address of your school's system. Ask the school office if you are not sure.",
+  "testConnection": "Test connection",
+  "connectionOk": "Server reachable",
+  "connectionFailed": "Can't reach this server",
+  "invalidServer": "Enter a valid web address",
+  "save": "Save",
+  "useDefault": "Use default",
+  "errorServerUnreachable": "Can't reach the school server ({host}). Check your Wi-Fi or mobile data, or the server address.",
+  "@errorServerUnreachable": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "changeServer": "Change server",
+  "loginHelp": "Trouble signing in? Contact your school office.",
+  "secureConnection": "Secure connection",
+  "checkIn": "Check in",
+  "checkOut": "Check out",
+  "checkInAll": "Check in all ({count})",
+  "@checkInAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkOutAll": "Check out all ({count})",
+  "@checkOutAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusOnBus": "On the bus",
+  "statusAtSchool": "Reached school",
+  "statusDroppedOff": "Dropped off",
+  "checkedInAt": "In {time}",
+  "@checkedInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkedOutAt": "Out {time}",
+  "@checkedOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onBusCount": "{count, plural, =0{Nobody on the bus} =1{1 on the bus} other{{count} on the bus}}",
+  "@onBusCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "atSchool": "At school",
+  "schoolPickupMessage": "{count, plural, =1{1 student is still on the bus.} other{{count} students are still on the bus.}}",
+  "@schoolPickupMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "schoolDropMessage": "{count, plural, =1{1 student to check in before leaving.} other{{count} students to check in before leaving.}}",
+  "@schoolDropMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkOutAllConfirmTitle": "{count, plural, =1{Check out 1 student?} other{Check out {count} students?}}",
+  "@checkOutAllConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkOutAllConfirmMessage": "Guardians will be told their child reached school safely. Do this only at school.",
+  "checkInAllConfirmTitle": "{count, plural, =1{Check in 1 student?} other{Check in {count} students?}}",
+  "@checkInAllConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkInAllConfirmMessage": "Guardians will be told their child is on the bus.",
+  "endRunningTripFirst": "End the running trip first",
+  "clockWrongTitle": "Phone time is wrong",
+  "clockWrongMessage": "Turn on automatic date & time, otherwise guardians will not see the bus move.",
+  "endTripDropOnBusWarning": "{count, plural, =1{1 student is still on the bus.} other{{count} students are still on the bus.}}",
+  "@endTripDropOnBusWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}
