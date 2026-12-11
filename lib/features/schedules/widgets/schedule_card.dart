@@ -1,4 +1,3 @@
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
@@ -9,7 +8,8 @@ import '../../../data/models/duty_schedule.dart';
 import '../../../data/models/trip_type.dart';
 import '../today_schedules_view_model.dart';
 
-/// One duty schedule: bus, route, and a pickup + drop trip tile.
+/// One run of the day: start time, route and bus, then the pickup and drop
+/// trips side by side, each one tap to start or continue.
 class ScheduleCard extends StatelessWidget {
   const ScheduleCard({
     super.key,
@@ -30,158 +30,206 @@ class ScheduleCard extends StatelessWidget {
     final l10n = context.l10n;
     final vehicle = schedule.vehicle;
     final route = schedule.route;
-    final blocked = TripType.values.any(
-      (t) => actionFor(t) == TripAction.unavailable,
+    final running = TripType.values.any(
+      (t) => actionFor(t) == TripAction.resume,
     );
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    // "7:00 AM" → "7:00" over "AM"; Arabic "٧:٠٠ ص" splits the same way.
+    final time = DateTimeUtils.formatTimeOfDay(
+      schedule.startTime,
+      context.localeName,
+    );
+    // intl puts a narrow no-break space before AM/PM.
+    final match = RegExp(r'^(.*\S)[\s\u00A0\u202F]+(\S+)$').firstMatch(time);
+    final clock = match?.group(1) ?? time;
+    final period = match?.group(2) ?? '';
+
+    final bus = [
+      vehicle?.name,
+      vehicle?.nameplate,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+    final done = TripType.values.every(
+      (t) => schedule.statusOf(t) == TripStatus.completed,
+    );
+    final dark = theme.brightness == Brightness.dark;
+
+    return AnimatedContainer(
+      duration: Motion.medium,
+      decoration: Surfaces.card(
+        context,
+        radius: Radii.lg,
+        // The running duty is outlined: ink on light, lime on dark.
+        borderColor: running ? (dark ? AppColors.accent : AppColors.ink) : null,
+        borderWidth: running ? 1.5 : 1,
+      ),
+      padding: const EdgeInsets.all(Gaps.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Gaps.lg,
-              Gaps.lg,
-              Gaps.lg,
-              Gaps.md,
-            ),
-            child: Row(
-              children: [
-                Hero(
-                  tag: 'bus-${schedule.id}',
-                  child: _VehicleThumb(photo: vehicle?.photo),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Start time block.
+              Container(
+                constraints: const BoxConstraints(minWidth: 58),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Gaps.sm,
+                  vertical: Gaps.sm,
                 ),
-                Gaps.w12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(Radii.sm),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      clock,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    if (period.isNotEmpty)
                       Text(
-                        vehicle?.name ?? '—',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                        period,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      Gaps.h4,
-                      Wrap(
-                        spacing: Gaps.sm,
-                        runSpacing: Gaps.xs,
-                        children: [
-                          if (vehicle?.nameplate != null)
-                            _Tag(
-                              icon: Icons.pin_rounded,
-                              label: vehicle!.nameplate!,
-                            ),
-                          _Tag(
-                            icon: Icons.groups_rounded,
-                            label: l10n.studentsCount(schedule.totalStudents),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
-                _TimeBadge(
-                  time: DateTimeUtils.formatTimeOfDay(
-                    schedule.startTime,
-                    context.localeName,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (route != null)
-            _RouteLine(
-              start: route.startPoint ?? '—',
-              end: route.endPoint ?? '—',
-              stops: route.stoppages.length,
-            ),
-          Padding(
-            padding: const EdgeInsets.all(Gaps.md),
-            child: Row(
-              children: [
-                for (final type in TripType.values) ...[
-                  if (type == TripType.drop) Gaps.w12,
-                  Expanded(
-                    child: _TripTile(
-                      type: type,
-                      status: schedule.statusOf(type),
-                      action: actionFor(type),
-                      loading: isStarting(type),
-                      onPressed: () => onTripPressed(type),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (blocked)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Gaps.lg, 0, Gaps.lg, Gaps.md),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.lock_clock_rounded,
-                    size: 16,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  Gaps.w8,
-                  Expanded(
-                    child: Text(
-                      l10n.endRunningTripFirst,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
               ),
+              Gaps.w12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      route?.title ?? vehicle?.name ?? '—',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Gaps.h8,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            spacing: Gaps.md,
+                            runSpacing: Gaps.xs,
+                            children: [
+                              if (bus.isNotEmpty)
+                                _Meta(
+                                  icon: Icons.directions_bus_outlined,
+                                  label: bus,
+                                ),
+                              _Meta(
+                                icon: Icons.people_outline_rounded,
+                                label: l10n.studentsCount(
+                                  schedule.totalStudents,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Gaps.w8,
+                        _StatusBadge(running: running, done: done),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Gaps.md),
+            child: CustomPaint(
+              size: const Size.fromHeight(1),
+              painter: _DashedLine(color: theme.colorScheme.outlineVariant),
             ),
+          ),
+          Row(
+            children: [
+              for (final (i, type) in TripType.values.indexed) ...[
+                if (i > 0) Gaps.w8,
+                Expanded(
+                  child: _TripTile(
+                    type: type,
+                    status: schedule.statusOf(type),
+                    action: actionFor(type),
+                    loading: isStarting(type),
+                    onPressed: () => onTripPressed(type),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _VehicleThumb extends StatelessWidget {
-  const _VehicleThumb({this.photo});
+/// "● In progress" (lime), "Completed" or "Upcoming".
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.running, required this.done});
 
-  final String? photo;
+  final bool running;
+  final bool done;
 
   @override
   Widget build(BuildContext context) {
-    const fallback = DecoratedBox(
-      decoration: BoxDecoration(gradient: AppColors.brandGradient),
-      child: Center(
-        child: Icon(
-          Icons.directions_bus_rounded,
-          color: Colors.white,
-          size: 30,
-        ),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final (Color bg, Color fg, String label) = running
+        ? (AppColors.accent, AppColors.onAccent, l10n.heroInProgress)
+        : done
+        ? (
+            scheme.primaryContainer,
+            scheme.onPrimaryContainer,
+            l10n.statusCompleted,
+          )
+        : (
+            scheme.surfaceContainer,
+            scheme.onSurfaceVariant,
+            l10n.todayBadgeUpcoming,
+          );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
       ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(Radii.md),
-      child: SizedBox(
-        width: 56,
-        height: 56,
-        child: photo == null
-            ? fallback
-            : Image.network(
-                photo!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => fallback,
-              ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (running) ...[
+            PulseDot(color: fg, size: 6),
+            const SizedBox(width: 6),
+          ] else if (done) ...[
+            Icon(Icons.check_rounded, size: 13, color: fg),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _Tag extends StatelessWidget {
-  const _Tag({required this.icon, required this.label});
+class _Meta extends StatelessWidget {
+  const _Meta({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -189,165 +237,38 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Gaps.sm, vertical: 3),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: .6),
-        borderRadius: BorderRadius.circular(Radii.sm),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
-          Gaps.w4,
-          Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimeBadge extends StatelessWidget {
-  const _TimeBadge({required this.time});
-
-  final String time;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: Gaps.md, vertical: Gaps.sm),
-    decoration: BoxDecoration(
-      color: AppColors.accent.withValues(alpha: .15),
-      borderRadius: BorderRadius.circular(Radii.sm),
-    ),
-    child: Row(
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.schedule_rounded, size: 16, color: context.status.warning),
+        Icon(icon, size: 15, color: color),
         Gaps.w4,
-        Text(
-          time,
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: context.status.warning,
-          ),
-        ),
+        Text(label, style: theme.textTheme.bodySmall?.copyWith(color: color)),
       ],
-    ),
-  );
-}
-
-/// "Start ●┄┄┄┄┄┄● End" with the number of stops.
-class _RouteLine extends StatelessWidget {
-  const _RouteLine({
-    required this.start,
-    required this.end,
-    required this.stops,
-  });
-
-  final String start;
-  final String end;
-  final int stops;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: Gaps.lg),
-      padding: const EdgeInsets.all(Gaps.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: .05),
-        borderRadius: BorderRadius.circular(Radii.md),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.trip_origin_rounded,
-            size: 18,
-            color: context.status.success,
-          ),
-          Gaps.w8,
-          Flexible(
-            child: Text(
-              start,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gaps.sm),
-              child: Row(
-                children: [
-                  Expanded(child: _Dashes(color: muted)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      '$stops',
-                      style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                    ),
-                  ),
-                  Expanded(child: _Dashes(color: muted)),
-                ],
-              ),
-            ),
-          ),
-          Flexible(
-            child: Text(
-              end,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Gaps.w8,
-          Icon(
-            Icons.location_on_rounded,
-            size: 18,
-            color: context.status.danger,
-          ),
-        ],
-      ),
     );
   }
 }
 
-class _Dashes extends StatelessWidget {
-  const _Dashes({required this.color});
+class _DashedLine extends CustomPainter {
+  const _DashedLine({required this.color});
 
   final Color color;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) {
-      final count = (c.maxWidth / 7).floor().clamp(1, 60);
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: List.generate(
-          count,
-          (_) => Container(
-            width: 3,
-            height: 2,
-            color: color.withValues(alpha: .5),
-          ),
-        ),
-      );
-    },
-  );
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.2;
+    for (var x = 0.0; x < size.width; x += 9) {
+      canvas.drawLine(Offset(x, 0), Offset(x + 5, 0), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedLine old) => old.color != color;
 }
 
+/// "☀ Pickup / Running   (→)": the whole tile is the button.
 class _TripTile extends StatelessWidget {
   const _TripTile({
     required this.type,
@@ -366,156 +287,154 @@ class _TripTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final l10n = context.l10n;
-    final statusColor = switch (status) {
-      TripStatus.pending => theme.colorScheme.onSurfaceVariant,
-      TripStatus.running => context.status.success,
-      TripStatus.completed => AppColors.primary,
-    };
+    final enabled =
+        !loading && (action == TripAction.start || action == TripAction.resume);
     final running = action == TripAction.resume;
 
-    return AnimatedContainer(
-      duration: 300.ms,
-      padding: const EdgeInsets.all(Gaps.md),
-      decoration: BoxDecoration(
-        color: running
-            ? context.status.success.withValues(alpha: .08)
-            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: .4),
-        borderRadius: BorderRadius.circular(Radii.md),
-        border: Border.all(
-          color: running
-              ? context.status.success.withValues(alpha: .4)
-              : Colors.transparent,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                type == TripType.pickup
-                    ? Icons.wb_sunny_rounded
-                    : Icons.nights_stay_rounded,
-                size: 18,
-                color: type == TripType.pickup
-                    ? AppColors.accent
-                    : AppColors.primary,
+    final statusColor = switch (status) {
+      TripStatus.pending => scheme.onSurfaceVariant,
+      // On the lime running tile.
+      TripStatus.running => AppColors.onAccent,
+      TripStatus.completed => scheme.primary,
+    };
+    final actionLabel = switch (action) {
+      TripAction.start => l10n.startTrip,
+      TripAction.resume => l10n.continueTrip,
+      TripAction.completed => l10n.statusCompleted,
+      TripAction.unavailable => l10n.endRunningTripFirst,
+    };
+
+    final Widget trailing = loading
+        ? SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: scheme.onSurfaceVariant,
+            ),
+          )
+        : switch (action) {
+            TripAction.start => _Round(
+              color: scheme.brightness == Brightness.dark
+                  ? scheme.onSurface
+                  : AppColors.ink,
+              iconColor: scheme.surface,
+              icon: Icons.play_arrow_rounded,
+            ),
+            TripAction.resume => const _Round(
+              color: AppColors.ink,
+              iconColor: AppColors.accent,
+              icon: Icons.arrow_forward_rounded,
+            ),
+            TripAction.completed => Icon(
+              Icons.check_circle_rounded,
+              size: 22,
+              color: scheme.primary,
+            ),
+            TripAction.unavailable => Icon(
+              Icons.lock_outline_rounded,
+              size: 18,
+              color: scheme.onSurfaceVariant,
+            ),
+          };
+
+    return Semantics(
+      button: enabled,
+      enabled: enabled,
+      label: '${type.tripLabel(l10n)}, ${status.label(l10n)}. $actionLabel',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: actionLabel,
+        child: Material(
+          color: running ? AppColors.accent : scheme.surfaceContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.md),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: enabled ? onPressed : null,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                Gaps.md,
+                Gaps.sm + 2,
+                Gaps.sm + 2,
+                Gaps.sm + 2,
               ),
-              Gaps.w4,
-              Expanded(
-                child: Text(
-                  type.label(l10n),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+              child: Row(
+                children: [
+                  Icon(
+                    type == TripType.pickup
+                        ? Icons.wb_sunny_outlined
+                        : Icons.nights_stay_outlined,
+                    size: 18,
+                    color: running
+                        ? AppColors.onAccent
+                        : scheme.onSurfaceVariant,
                   ),
-                ),
+                  Gaps.w8,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          type.label(l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: running ? AppColors.onAccent : null,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            if (status == TripStatus.running) ...[
+                              PulseDot(color: statusColor, size: 6),
+                              Gaps.w4,
+                            ],
+                            Flexible(
+                              child: Text(
+                                status.label(l10n),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: statusColor,
+                                  letterSpacing: 0,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  trailing,
+                ],
               ),
-            ],
-          ),
-          Gaps.h4,
-          Row(
-            children: [
-              if (status == TripStatus.running)
-                PulseDot(color: context.status.success, size: 7)
-              else
-                Icon(
-                  status == TripStatus.completed
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 14,
-                  color: statusColor,
-                ),
-              Gaps.w4,
-              Text(
-                status.label(l10n),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: statusColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          Gaps.h12,
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: _ActionButton(
-              action: action,
-              loading: loading,
-              onPressed: onPressed,
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.action,
-    required this.loading,
-    required this.onPressed,
+class _Round extends StatelessWidget {
+  const _Round({
+    required this.color,
+    required this.iconColor,
+    required this.icon,
   });
 
-  final TripAction action;
-  final bool loading;
-  final VoidCallback onPressed;
+  final Color color;
+  final Color iconColor;
+  final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final (label, icon, color) = switch (action) {
-      TripAction.start => (
-        l10n.startTrip,
-        Icons.play_arrow_rounded,
-        AppColors.primary,
-      ),
-      TripAction.resume => (
-        l10n.continueTrip,
-        Icons.navigation_rounded,
-        context.status.success,
-      ),
-      TripAction.completed => (
-        l10n.statusCompleted,
-        Icons.done_all_rounded,
-        null,
-      ),
-      TripAction.unavailable => (
-        l10n.startTrip,
-        Icons.play_arrow_rounded,
-        null,
-      ),
-    };
-    final enabled = action == TripAction.start || action == TripAction.resume;
-    return FilledButton(
-      onPressed: enabled && !loading ? onPressed : null,
-      style: FilledButton.styleFrom(
-        backgroundColor: color,
-        minimumSize: Size.zero,
-        padding: const EdgeInsets.symmetric(horizontal: Gaps.sm),
-      ),
-      child: AnimatedSwitcher(
-        duration: 200.ms,
-        child: loading
-            ? const SizedBox(
-                key: ValueKey('loading'),
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : FittedBox(
-                key: ValueKey(action),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [Icon(icon, size: 18), Gaps.w4, Text(label)],
-                ),
-              ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: 30,
+    height: 30,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    child: Icon(icon, size: 18, color: iconColor),
+  );
 }

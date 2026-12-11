@@ -30,6 +30,10 @@ class TokenStorage {
 
   Future<void> clear() async {
     _cached = null;
-    await _storage.delete(key: _key);
+    try {
+      await _storage.delete(key: _key);
+    } catch (_) {
+      // Unreadable keystore: nothing usable to delete.
+    }
   }
 }

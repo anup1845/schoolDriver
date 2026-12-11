@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:school_driver/core/theme/app_colors.dart';
 import 'package:school_driver/core/theme/app_theme.dart';
@@ -16,11 +15,7 @@ const _text = 4.5; // AA, normal text
 const _ui = 3.0; // AA, icons, large text, input borders
 
 void main() {
-  setUpAll(() {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    // Only colors are checked: don't download fonts in tests.
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
+  setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
 
   for (final dark in [false, true]) {
     group(dark ? 'dark theme' : 'light theme', () {
@@ -56,12 +51,7 @@ void main() {
 
       test('filled roles', () {
         expectPair('onPrimary', s.onPrimary, s.primary, _text);
-        expectPair(
-          'onSecondary (bus amber)',
-          s.onSecondary,
-          s.secondary,
-          _text,
-        );
+        expectPair('onSecondary (lime)', s.onSecondary, s.secondary, _text);
         expectPair(
           'onPrimaryContainer',
           s.onPrimaryContainer,

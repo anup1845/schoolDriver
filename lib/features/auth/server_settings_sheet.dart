@@ -98,7 +98,7 @@ class _ServerSettingsSheetState extends State<_ServerSettingsSheet> {
               Text(
                 l10n.schoolServer,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

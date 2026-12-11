@@ -16,8 +16,8 @@ import '../../core/services/session_manager.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_avatar.dart';
 import '../../core/widgets/feedback.dart';
-import '../../core/widgets/pulse_dot.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/widgets/theme_toggle_button.dart';
 import '../../data/models/duty_schedule.dart';
 import '../../data/models/trip_session.dart';
 import '../../data/models/trip_type.dart';
@@ -25,6 +25,7 @@ import '../sos/sos_widgets.dart';
 import '../trip/tracking_permission_flow.dart';
 import 'today_schedules_view_model.dart';
 import 'widgets/schedule_card.dart';
+import 'widgets/today_hero.dart';
 
 class TodaySchedulesView extends StatelessWidget {
   const TodaySchedulesView({super.key});
@@ -107,47 +108,143 @@ class _TodayBodyState extends State<_TodayBody> with WidgetsBindingObserver {
     if (mounted) await context.read<TodaySchedulesViewModel>().load();
   }
 
+  HeroState? _heroState(TodaySchedulesViewModel vm) {
+    final active = vm.activeTrip;
+    if (active != null) return HeroRunning(active, vm.activeSchedule);
+    final next = vm.nextTrip;
+    if (next != null) return HeroNext(next.schedule, next.type);
+    return vm.schedules.isEmpty ? null : const HeroDone();
+  }
+
+  void _onHeroPressed(HeroState state) => switch (state) {
+    HeroRunning(:final session) => _openTrip(session),
+    HeroNext(:final schedule, :final type) => _onTripPressed(schedule, type),
+    HeroDone() => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<TodaySchedulesViewModel>();
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final hero = _heroState(vm);
+    final heroBusy = switch (hero) {
+      HeroNext(:final schedule, :final type) => vm.isStarting(schedule, type),
+      _ => false,
+    };
 
     return Scaffold(
       floatingActionButton: AppConfig.sosEnabled ? const SosFab() : null,
       body: RefreshIndicator(
         onRefresh: vm.load,
-        edgeOffset: 120,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
           slivers: [
-            _Header(vm: vm),
-            if (vm.activeTrip != null)
-              SliverToBoxAdapter(
-                child: _ActiveTripBanner(
-                  session: vm.activeTrip!,
-                  routeTitle: vm.activeSchedule?.route?.title,
-                  onTap: () => _openTrip(vm.activeTrip!),
+            _TodayAppBar(vm: vm),
+            if (hero != null && !vm.isInitialLoading)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  Gaps.lg,
+                  Gaps.sm,
+                  Gaps.lg,
+                  0,
                 ),
+                sliver: SliverToBoxAdapter(
+                  child: AnimatedSwitcher(
+                    duration: Motion.reduce(context)
+                        ? Duration.zero
+                        : Motion.medium,
+                    child: TodayHero(
+                      key: ValueKey(hero.runtimeType),
+                      state: hero,
+                      tripsDone: vm.tripsDone,
+                      tripsTotal: vm.tripsTotal,
+                      busy: heroBusy,
+                      onPressed: () => _onHeroPressed(hero),
+                    ),
+                  ),
+                ),
+              ),
+            if (!vm.isInitialLoading && vm.schedules.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  Gaps.lg,
+                  Gaps.md,
+                  Gaps.lg,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(child: _TodayStats(vm: vm)),
               ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                Gaps.lg,
-                Gaps.lg,
-                Gaps.lg,
-                Gaps.sm,
+                Gaps.lg + 4,
+                Gaps.xl,
+                Gaps.lg + 4,
+                Gaps.md,
               ),
               sliver: SliverToBoxAdapter(
-                child: Text(
-                  l10n.todaysDuties,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          l10n.todaysDuties,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        if (vm.schedules.isNotEmpty) ...[
+                          Gaps.w8,
+                          Container(
+                            constraints: const BoxConstraints(minWidth: 26),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '${vm.schedules.length}',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: AppColors.onAccent,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (vm.hasBlockedTrips) ...[
+                      Gaps.h4,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 14,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          Gaps.w4,
+                          Expanded(
+                            child: Text(
+                              l10n.endRunningTripFirst,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
             ..._content(vm),
-            const SliverToBoxAdapter(child: SizedBox(height: 120)),
+            const SliverToBoxAdapter(child: SizedBox(height: Gaps.xxl * 2)),
           ],
         ),
       ),
@@ -189,23 +286,28 @@ class _TodayBodyState extends State<_TodayBody> with WidgetsBindingObserver {
         ),
       ];
     }
+    final reduceMotion = Motion.reduce(context);
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: Gaps.lg),
         sliver: SliverList.separated(
           itemCount: vm.schedules.length,
-          separatorBuilder: (_, _) => Gaps.h16,
+          separatorBuilder: (_, _) => Gaps.h12,
           itemBuilder: (context, i) {
             final schedule = vm.schedules[i];
-            return ScheduleCard(
-                  schedule: schedule,
-                  actionFor: (t) => vm.actionFor(schedule, t),
-                  isStarting: (t) => vm.isStarting(schedule, t),
-                  onTripPressed: (t) => _onTripPressed(schedule, t),
-                )
-                .animate(delay: (80 * i).ms)
-                .fadeIn(duration: 400.ms)
-                .slideY(begin: .12, curve: Curves.easeOutCubic);
+            final card = ScheduleCard(
+              key: ValueKey(schedule.id),
+              schedule: schedule,
+              actionFor: (t) => vm.actionFor(schedule, t),
+              isStarting: (t) => vm.isStarting(schedule, t),
+              onTripPressed: (t) => _onTripPressed(schedule, t),
+            );
+            return reduceMotion
+                ? card
+                : card
+                      .animate(delay: (50 * i.clamp(0, 6)).ms)
+                      .fadeIn(duration: Motion.slow, curve: Motion.enter)
+                      .slideY(begin: .04, curve: Motion.enter);
           },
         ),
       ),
@@ -213,152 +315,250 @@ class _TodayBodyState extends State<_TodayBody> with WidgetsBindingObserver {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.vm});
+/// Pinned app bar: logo, "Today", theme switch and avatar. Expanded, it
+/// also shows the date and a large greeting that fold into the bar as the
+/// list scrolls; a hairline appears once it is collapsed.
+class _TodayAppBar extends StatelessWidget {
+  const _TodayAppBar({required this.vm});
+
+  final TodaySchedulesViewModel vm;
+
+  static const _toolbar = 64.0;
+  static const _expanded = 150.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final user = vm.user;
+    final greeting = switch (vm.dayPart) {
+      DayPart.morning => l10n.goodMorning,
+      DayPart.afternoon => l10n.goodAfternoon,
+      DayPart.evening => l10n.goodEvening,
+    };
+    final name = user?.firstName ?? '';
+    final date = DateFormat.MMMMEEEEd(context.localeName).format(vm.today);
+    // Ink avatar on light, lime on dark, so it stands out in both.
+    final dark = theme.brightness == Brightness.dark;
+    final avatarFill = dark ? AppColors.accent : AppColors.primaryDark;
+    final avatarInk = dark ? AppColors.onAccent : Colors.white;
+
+    return SliverAppBar(
+      pinned: true,
+      automaticallyImplyLeading: false,
+      toolbarHeight: _toolbar,
+      expandedHeight: _expanded,
+      backgroundColor: scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      titleSpacing: Gaps.lg,
+      title: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.accent,
+              borderRadius: BorderRadius.circular(Radii.sm),
+            ),
+            child: const Icon(
+              Icons.directions_bus_filled_rounded,
+              size: 22,
+              color: AppColors.onAccent,
+            ),
+          ),
+          Gaps.w12,
+          Flexible(
+            child: Text(
+              l10n.today,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        const ThemeToggleButton(),
+        Gaps.w8,
+        Tooltip(
+          message: l10n.openSettingsTooltip,
+          child: Material(
+            color: avatarFill,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => context.push(AppRoutes.settings),
+              child: AppAvatar(
+                initials: user?.initials ?? '',
+                imageUrl: user?.photo,
+                radius: 22,
+                backgroundColor: avatarFill,
+                foregroundColor: avatarInk,
+              ),
+            ),
+          ),
+        ),
+        Gaps.w16,
+      ],
+      flexibleSpace: Builder(
+        builder: (context) {
+          final bar = context
+              .dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+          final range = bar == null ? 1.0 : bar.maxExtent - bar.minExtent;
+          // 1 fully expanded .. 0 collapsed.
+          final t = bar == null || range <= 0
+              ? 1.0
+              : ((bar.currentExtent - bar.minExtent) / range).clamp(0.0, 1.0);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              PositionedDirectional(
+                start: Gaps.lg + 4,
+                end: Gaps.lg + 4,
+                bottom: Gaps.md,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: Curves.easeIn.transform(t),
+                    child: Transform.translate(
+                      offset: Offset(0, (1 - t) * 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            date,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          Gaps.h4,
+                          Text(
+                            name.isEmpty ? greeting : '$greeting, $name',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                start: 0,
+                end: 0,
+                bottom: 0,
+                child: Opacity(
+                  opacity: 1 - t,
+                  child: Divider(height: 1, color: scheme.outlineVariant),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Three tiles: trips done today, students to carry, and duties.
+class _TodayStats extends StatelessWidget {
+  const _TodayStats({required this.vm});
 
   final TodaySchedulesViewModel vm;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final greeting = switch (vm.dayPart) {
-      DayPart.morning => l10n.goodMorning,
-      DayPart.afternoon => l10n.goodAfternoon,
-      DayPart.evening => l10n.goodEvening,
-    };
-    final user = vm.user;
-    final name = user?.firstName ?? '';
-    final date = DateFormat.MMMMEEEEd(context.localeName).format(vm.today);
-
-    return SliverToBoxAdapter(
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.brandGradient,
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(Radii.xl),
-          ),
-        ),
-        padding: EdgeInsets.fromLTRB(
-          Gaps.xl,
-          MediaQuery.of(context).padding.top + Gaps.lg,
-          Gaps.lg,
-          Gaps.xl,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    date,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: Colors.white70,
-                    ),
-                  ),
-                  Gaps.h4,
-                  Text(
-                    name.isEmpty ? greeting : '$greeting, $name',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ].animate(interval: 80.ms).fadeIn().slideX(begin: -.05),
-              ),
-            ),
-            Material(
-              color: Colors.white.withValues(alpha: .15),
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => context.push(AppRoutes.settings),
-                child: Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: AppAvatar(
-                    initials: user?.initials ?? '',
-                    imageUrl: user?.photo,
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: AppColors.primaryDark,
-                  ),
-                ),
-              ),
-            ).animate().scale(delay: 200.ms, curve: Curves.easeOutBack),
-          ],
-        ),
+    final students = vm.schedules.fold(0, (sum, s) => sum + s.totalStudents);
+    final tiles = [
+      (
+        Icons.route_rounded,
+        '${vm.tripsDone}/${vm.tripsTotal}',
+        l10n.todayStatTrips,
       ),
+      (Icons.groups_rounded, '$students', l10n.todayStatStudents),
+      (
+        Icons.event_note_rounded,
+        '${vm.schedules.length}',
+        l10n.todayStatDuties,
+      ),
+    ];
+    return Row(
+      children: [
+        for (final (i, (icon, value, label)) in tiles.indexed) ...[
+          if (i > 0) Gaps.w8,
+          Expanded(
+            child: _StatTile(icon: icon, value: value, label: label),
+          ),
+        ],
+      ],
     );
   }
 }
 
-class _ActiveTripBanner extends StatelessWidget {
-  const _ActiveTripBanner({
-    required this.session,
-    required this.onTap,
-    this.routeTitle,
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.value,
+    required this.label,
   });
 
-  final TripSession session;
-  final VoidCallback onTap;
-
-  /// Which run is going, when the driver has several today.
-  final String? routeTitle;
+  final IconData icon;
+  final String value;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Gaps.lg, Gaps.lg, Gaps.lg, 0),
-      child: Material(
-        color: AppColors.success,
-        borderRadius: BorderRadius.circular(Radii.lg),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.lg),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(Gaps.lg),
-            child: Row(
-              children: [
-                const PulseDot(color: Colors.white, size: 10),
-                Gaps.w12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${l10n.tripInProgress} · ${session.type.tripLabel(l10n)}',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        routeTitle ??
-                            session.route?.title ??
-                            l10n.tripInProgressSubtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    )
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .moveX(begin: 0, end: 4, duration: 700.ms),
-              ],
+    final scheme = theme.colorScheme;
+    return Semantics(
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          Gaps.md + 2,
+          Gaps.md + 2,
+          Gaps.sm,
+          Gaps.md,
+        ),
+        decoration: Surfaces.card(context, radius: Radii.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, size: 18, color: scheme.onPrimaryContainer),
             ),
-          ),
+            Gaps.h12,
+            Text(
+              value,
+              maxLines: 1,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       ),
-    ).animate().fadeIn().slideY(begin: -.2, curve: Curves.easeOutBack);
+    );
   }
 }

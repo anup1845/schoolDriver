@@ -239,6 +239,20 @@ void main() {
     await future;
   });
 
+  test('filters waiting and done students', () async {
+    final vm = await build(TripType.pickup);
+    Set<int> ids() => {
+      for (final g in vm.groups) ...g.students.map((s) => s.studentId),
+    };
+
+    vm.setFilter(StudentFilter.waiting);
+    expect(ids(), {10, 11}); // the not-riding student is not waited for
+    vm.setFilter(StudentFilter.done);
+    expect(ids(), {13});
+    vm.setFilter(StudentFilter.all);
+    expect(ids(), {10, 11, 12, 13});
+  });
+
   test('search filters by name', () async {
     final vm = await build(TripType.pickup);
     vm.search('student 13');

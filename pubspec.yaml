@@ -47,7 +47,6 @@ dependencies:
   intl: ^0.20.3
   flutter_animate: ^4.5.2
   shimmer: ^4.0.0
-  google_fonts: ^9.0.0
   flutter_localizations:
     sdk: flutter
   cupertino_ui: ^1.1.8
@@ -73,6 +72,34 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   generate: true
+
+  # Bundled so text renders offline (drivers often have weak signal).
+  # Static weights cut from the OFL variable fonts; licenses alongside.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-800.ttf
+          weight: 800
+        - asset: assets/fonts/Inter-900.ttf
+          weight: 900
+    - family: NotoKufiArabic
+      fonts:
+        - asset: assets/fonts/NotoKufiArabic-400.ttf
+          weight: 400
+        - asset: assets/fonts/NotoKufiArabic-600.ttf
+          weight: 600
+        - asset: assets/fonts/NotoKufiArabic-700.ttf
+          weight: 700
+        - asset: assets/fonts/NotoKufiArabic-800.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

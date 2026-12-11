@@ -151,8 +151,12 @@ void main() {
     await t.tap(find.text('Change').last);
     await t.pumpAndSettle();
     final tile = find.byKey(const ValueKey(5));
+    // The status line still says "Absent"; the button must be gone.
     expect(
-      find.descendant(of: tile, matching: find.text('Absent')),
+      find.descendant(
+        of: tile,
+        matching: find.widgetWithText(ButtonStyleButton, 'Absent'),
+      ),
       findsNothing,
       reason: 'the current status is not offered again',
     );

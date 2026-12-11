@@ -9,40 +9,52 @@ import '../trip_map_view_model.dart';
 import 'trip_header.dart';
 import 'trip_map.dart';
 
-/// Collapsible route map on the trip screen, with a full-screen mode.
-class TripMapCard extends StatelessWidget {
-  const TripMapCard({super.key, required this.stops, this.title});
+/// The live route map that fills the middle of the trip screen. The
+/// student sheet covers its lower [bottomInset] pixels, so the map keeps
+/// the route and the bus above it. [overlay] floats over the map's top-start
+/// corner (the student list button); the map controls sit top-end.
+class TripLiveMap extends StatelessWidget {
+  const TripLiveMap({
+    super.key,
+    required this.stops,
+    this.title,
+    this.bottomInset = 0,
+    this.overlay,
+  });
 
   final List<Stoppage> stops;
   final String? title;
+  final double bottomInset;
+  final Widget? overlay;
 
   @override
   Widget build(BuildContext context) {
-    if (!stops.any((s) => s.hasCoordinates)) return const SizedBox.shrink();
+    if (!stops.any((s) => s.hasCoordinates)) {
+      return _NoMap(bottomInset: bottomInset, overlay: overlay);
+    }
     return ChangeNotifierProvider(
       create: (context) => TripMapViewModel(
         stops: stops,
         directions: context.read(),
         tracking: context.read(),
       ),
-      child: _TripMapCardBody(title: title),
+      child: _TripLiveMapBody(
+        title: title,
+        bottomInset: bottomInset,
+        overlay: overlay,
+      ),
     );
   }
 }
 
-class _TripMapCardBody extends StatefulWidget {
-  const _TripMapCardBody({this.title});
+class _TripLiveMapBody extends StatelessWidget {
+  const _TripLiveMapBody({this.title, required this.bottomInset, this.overlay});
 
   final String? title;
+  final double bottomInset;
+  final Widget? overlay;
 
-  @override
-  State<_TripMapCardBody> createState() => _TripMapCardBodyState();
-}
-
-class _TripMapCardBodyState extends State<_TripMapCardBody> {
-  bool _expanded = true;
-
-  void _openFullScreen() {
+  void _openFullScreen(BuildContext context) {
     final vm = context.read<TripMapViewModel>();
     Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -50,7 +62,7 @@ class _TripMapCardBodyState extends State<_TripMapCardBody> {
         reverseTransitionDuration: 300.ms,
         pageBuilder: (_, _, _) => ChangeNotifierProvider.value(
           value: vm,
-          child: TripMapPage(title: widget.title),
+          child: TripMapPage(title: title),
         ),
         transitionsBuilder: (_, animation, _, child) => FadeTransition(
           opacity: animation,
@@ -67,78 +79,116 @@ class _TripMapCardBodyState extends State<_TripMapCardBody> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final snapped =
         context.select<TripMapViewModel, bool?>(
           (vm) => vm.route?.snappedToRoads,
         ) ??
         true;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        TripMap(
+          onExpand: () => _openFullScreen(context),
+          bottomPadding: bottomInset,
+        ),
+        PositionedDirectional(
+          start: Gaps.md,
+          top: Gaps.md,
+          end: 64,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ?overlay,
+              if (!snapped) ...[
+                Gaps.h8,
+                _MapNote(text: context.l10n.roadRouteUnavailable),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
+class _MapNote extends StatelessWidget {
+  const _MapNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Theme.of(context).colorScheme.surface,
+    elevation: 2,
+    shape: const StadiumBorder(),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gaps.md, vertical: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Gaps.lg,
-                vertical: Gaps.md,
-              ),
-              child: Row(
+          Icon(
+            Icons.info_outline_rounded,
+            size: 14,
+            color: context.status.warning,
+          ),
+          Gaps.w4,
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: context.status.warning),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// A route without coordinates: a calm placeholder where the map would be.
+class _NoMap extends StatelessWidget {
+  const _NoMap({required this.bottomInset, this.overlay});
+
+  final double bottomInset;
+  final Widget? overlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ColoredBox(
+      color: scheme.surfaceContainer,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: .1),
-                      borderRadius: BorderRadius.circular(Radii.sm),
-                    ),
-                    child: Icon(
-                      Icons.map_rounded,
-                      color: scheme.primary,
-                      size: 20,
-                    ),
+                  Icon(
+                    Icons.map_outlined,
+                    size: 40,
+                    color: scheme.onSurfaceVariant,
                   ),
-                  Gaps.w12,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.routeMap,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                        if (!snapped)
-                          Text(
-                            l10n.roadRouteUnavailable,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: context.status.warning,
-                            ),
-                          ),
-                      ],
+                  Gaps.h8,
+                  Text(
+                    context.l10n.mapUnavailable,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
-                  ),
-                  AnimatedRotation(
-                    turns: _expanded ? .5 : 0,
-                    duration: 250.ms,
-                    child: const Icon(Icons.expand_more_rounded),
                   ),
                 ],
               ),
             ),
           ),
-          AnimatedSize(
-            duration: 300.ms,
-            curve: Curves.easeOutCubic,
-            child: _expanded
-                ? SizedBox(
-                    height: 280,
-                    child: TripMap(onExpand: _openFullScreen),
-                  )
-                : const SizedBox(width: double.infinity),
-          ),
+          if (overlay != null)
+            PositionedDirectional(
+              start: Gaps.md,
+              top: Gaps.md,
+              child: overlay!,
+            ),
         ],
       ),
     );
@@ -201,7 +251,7 @@ class TripMapPage extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),

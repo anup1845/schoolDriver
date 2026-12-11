@@ -15,6 +15,9 @@ class AppPreferences {
   static const _batteryPromptKey = 'battery_prompt_shown';
   static const _serverUrlKey = 'server_url';
   static const _lastLoginKey = 'last_login';
+  static const _themeModeKey = 'theme_mode';
+  static const _onboardingKey = 'onboarding_seen';
+  static const _installedKey = 'installed';
 
   String? get userJson => _prefs.getString(_userKey);
   Future<void> setUserJson(String? value) => value == null
@@ -43,4 +46,22 @@ class AppPreferences {
   String? get lastLogin => _prefs.getString(_lastLoginKey);
   Future<void> setLastLogin(String value) =>
       _prefs.setString(_lastLoginKey, value);
+
+  /// `light`, `dark` or `null` (follow the phone).
+  String? get themeMode => _prefs.getString(_themeModeKey);
+  Future<void> setThemeMode(String? value) => value == null
+      ? _prefs.remove(_themeModeKey)
+      : _prefs.setString(_themeModeKey, value);
+
+  /// The welcome slides were finished or skipped once on this phone.
+  bool get onboardingSeen => _prefs.getBool(_onboardingKey) ?? false;
+  Future<void> setOnboardingSeen() => _prefs.setBool(_onboardingKey, true);
+
+  /// First launch after installing: nothing saved yet. iOS wipes these
+  /// preferences on uninstall but keeps the Keychain, so a token found now
+  /// is left over from an old install. An update keeps the preferences
+  /// (a signed-in driver always has [userJson]), so it is not "fresh".
+  bool get isFreshInstall =>
+      !_prefs.containsKey(_installedKey) && _prefs.getKeys().isEmpty;
+  Future<void> markInstalled() => _prefs.setBool(_installedKey, true);
 }

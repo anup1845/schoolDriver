@@ -22,6 +22,9 @@ final class ResumeTrip extends SplashDestination {
   final TripSession session;
 }
 
+/// What startup is doing right now, for the splash progress.
+enum SplashStep { session, trips, ready }
+
 class SplashViewModel extends BaseViewModel {
   SplashViewModel(this._session, this._trips);
 
@@ -30,16 +33,26 @@ class SplashViewModel extends BaseViewModel {
 
   static const _minimumSplash = Duration(milliseconds: 1600);
 
-  Future<SplashDestination> bootstrap() async {
+  /// Works out where to go. [onStep] hears each stage as it starts, and
+  /// [SplashStep.ready] once the destination is known.
+  Future<SplashDestination> bootstrap({
+    void Function(SplashStep step)? onStep,
+  }) async {
     final minimum = Future<void>.delayed(_minimumSplash);
-    final destination = await _resolve();
+    final destination = await _resolve(onStep);
     await minimum;
+    onStep?.call(SplashStep.ready);
     return destination;
   }
 
-  Future<SplashDestination> _resolve() async {
+  Future<SplashDestination> _resolve(
+    void Function(SplashStep step)? onStep,
+  ) async {
+    onStep?.call(SplashStep.session);
     await _session.restore();
     if (!_session.isAuthenticated) return const GoToLogin();
+
+    onStep?.call(SplashStep.trips);
 
     // Guide §4.3: on open, resume a running trip and restart GPS.
     final result = await _trips.getActiveTrip();

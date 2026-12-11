@@ -34,6 +34,13 @@ IconData boardingIcon(BoardingStatus status) => switch (status) {
   BoardingStatus.absent => Icons.cancel_rounded,
 };
 
+IconData _badgeIcon(BoardingStatus status) => switch (status) {
+  BoardingStatus.none => Icons.remove_rounded,
+  BoardingStatus.checkedIn => Icons.directions_bus_rounded,
+  BoardingStatus.checkedOut => Icons.check_rounded,
+  BoardingStatus.absent => Icons.close_rounded,
+};
+
 /// A stop in the trip timeline with its students and the stop's bulk action.
 class StopSection extends StatelessWidget {
   const StopSection({
@@ -63,7 +70,12 @@ class StopSection extends StatelessWidget {
     final pending = group.pendingCount;
     final bulk = stopBulkAction(group.type);
     final bulkCount = group.targetsFor(bulk).length;
-    final railColor = done ? context.status.success : theme.colorScheme.primary;
+    final railColor = done
+        ? context.status.success
+        : theme.brightness == Brightness.dark
+        ? theme.colorScheme.primary
+        : AppColors.primaryDark;
+    final onRail = context.status.onFill(railColor);
 
     return IntrinsicHeight(
       child: Row(
@@ -81,12 +93,6 @@ class StopSection extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: railColor,
-                    boxShadow: [
-                      BoxShadow(
-                        color: railColor.withValues(alpha: .35),
-                        blurRadius: 8,
-                      ),
-                    ],
                   ),
                   alignment: Alignment.center,
                   child: AnimatedSwitcher(
@@ -94,18 +100,18 @@ class StopSection extends StatelessWidget {
                     transitionBuilder: (c, a) =>
                         ScaleTransition(scale: a, child: c),
                     child: done
-                        ? const Icon(
+                        ? Icon(
                             Icons.check_rounded,
-                            key: ValueKey('done'),
+                            key: const ValueKey('done'),
                             size: 18,
-                            color: Colors.white,
+                            color: onRail,
                           )
                         : Text(
                             '${group.position}',
                             key: const ValueKey('num'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
+                            style: TextStyle(
+                              color: onRail,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                   ),
@@ -134,12 +140,7 @@ class StopSection extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    group.name,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  Text(group.name, style: theme.textTheme.titleMedium),
                   Text(
                     [
                       l10n.stopNumber(group.position),
@@ -206,8 +207,15 @@ class _BulkButton extends StatelessWidget {
     child: FilledButton.tonalIcon(
       onPressed: busy ? null : onPressed,
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 40),
-        padding: const EdgeInsets.symmetric(horizontal: Gaps.md),
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).colorScheme.surfaceContainerHigh
+            : Swatches.limeSoft,
+        foregroundColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.accent
+            : AppColors.primaryDark,
+        minimumSize: const Size(0, 44),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: Gaps.lg),
       ),
       icon: busy
           ? const SizedBox(
@@ -274,25 +282,23 @@ class _StudentTileState extends State<StudentTile> {
     final status = s.status;
     final color = boardingColor(context, status);
 
-    final borderColor = switch (status) {
-      BoardingStatus.none when s.notRiding => context.status.warning.withValues(
-        alpha: .5,
-      ),
-      BoardingStatus.none => theme.colorScheme.outlineVariant.withValues(
-        alpha: .5,
-      ),
-      _ => color.withValues(alpha: .45),
-    };
+    // Status is shown by the status line and the avatar badge; the card
+    // itself stays calm. Only "not riding" is flagged on the border.
+    final notRidingBorder = s.notRiding && status == BoardingStatus.none
+        ? context.status.warning.withValues(alpha: .5)
+        : null;
 
+    final dark = theme.brightness == Brightness.dark;
     return AnimatedContainer(
-      duration: 300.ms,
-      curve: Curves.easeOut,
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color,
-        borderRadius: BorderRadius.circular(Radii.md),
-        border: Border.all(color: borderColor, width: 1.4),
+      duration: Motion.medium,
+      curve: Motion.enter,
+      decoration: Surfaces.card(
+        context,
+        radius: Radii.lg,
+        color: dark ? theme.colorScheme.surfaceContainerLow : Colors.white,
+        borderColor: notRidingBorder,
       ),
-      padding: const EdgeInsets.all(Gaps.md),
+      padding: const EdgeInsets.all(Gaps.md + 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -301,28 +307,55 @@ class _StudentTileState extends State<StudentTile> {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  AppAvatar(
-                    initials: s.initials,
-                    imageUrl: s.photo,
-                    radius: 22,
+                  // A ring in the status color, so a glance down the list
+                  // shows who is done.
+                  AnimatedContainer(
+                    duration: Motion.medium,
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: status.isMarked
+                            ? color
+                            : theme.colorScheme.outlineVariant,
+                        width: 2,
+                      ),
+                    ),
+                    child: AppAvatar(
+                      initials: s.initials,
+                      imageUrl: s.photo,
+                      radius: 21,
+                    ),
                   ),
                   if (status.isMarked)
                     PositionedDirectional(
-                      end: -2,
-                      bottom: -2,
+                      end: -3,
+                      bottom: -3,
                       child:
-                          CircleAvatar(
+                          Container(
                             key: ValueKey(status),
-                            radius: 9,
-                            backgroundColor: theme.cardTheme.color,
-                            child: Icon(
-                              boardingIcon(status),
-                              size: 15,
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
                               color: color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: dark
+                                    ? theme.colorScheme.surfaceContainerLow
+                                    : Colors.white,
+                                width: 2,
+                              ),
+                            ),
+                            child: Icon(
+                              _badgeIcon(status),
+                              size: 12,
+                              color: context.status.onFill(color),
                             ),
                           ).animate().scale(
-                            curve: Curves.elasticOut,
-                            duration: 600.ms,
+                            curve: Motion.spring,
+                            duration: Motion.reduce(context)
+                                ? Duration.zero
+                                : Motion.slow,
                           ),
                     ),
                 ],
@@ -334,10 +367,13 @@ class _StudentTileState extends State<StudentTile> {
                   children: [
                     Text(
                       s.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       [
                         if (s.rollNo != null) l10n.rollNo(s.rollNo!),
@@ -353,25 +389,34 @@ class _StudentTileState extends State<StudentTile> {
                 ),
               ),
               if (s.guardianPhone != null)
-                IconButton(
+                IconButton.filled(
                   tooltip: s.guardianName == null
                       ? l10n.callGuardian
                       : '${l10n.callGuardian} · ${s.guardianName}',
                   onPressed: _call,
-                  icon: const Icon(Icons.call_rounded),
-                  color: theme.colorScheme.primary,
+                  style: IconButton.styleFrom(
+                    backgroundColor: dark
+                        ? theme.colorScheme.surfaceContainerHigh
+                        : Swatches.limeSoft,
+                    foregroundColor: dark
+                        ? AppColors.accent
+                        : AppColors.primaryDark,
+                  ),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
+                  ),
+                  icon: const Icon(Icons.call_rounded, size: 19),
                 ),
             ],
           ),
           if (s.notRiding) ...[Gaps.h8, _NotRidingBadge(note: s.guardianNote)],
           Gaps.h12,
           AnimatedSwitcher(
-            duration: 280.ms,
-            switchInCurve: Curves.easeOutBack,
-            transitionBuilder: (child, a) => FadeTransition(
-              opacity: a,
-              child: ScaleTransition(scale: a, child: child),
-            ),
+            duration: Motion.reduce(context) ? Duration.zero : Motion.medium,
+            switchInCurve: Motion.enter,
+            transitionBuilder: (child, a) =>
+                FadeTransition(opacity: a, child: child),
             child: widget.busy
                 ? const SizedBox(
                     key: ValueKey('busy'),
@@ -451,7 +496,7 @@ class _NotRidingBadge extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: context.l10n.notRidingToday,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   if (note != null && note!.isNotEmpty)
                     TextSpan(text: ' — “$note”'),
@@ -468,7 +513,8 @@ class _NotRidingBadge extends StatelessWidget {
   }
 }
 
-/// Check in (green), check out (blue) and absent (red outline) buttons.
+/// Pill buttons: check in (lime, the main action), check out (calm
+/// outline) and absent (soft red).
 class _ActionButtons extends StatelessWidget {
   const _ActionButtons({required this.actions, required this.onAction});
 
@@ -478,57 +524,92 @@ class _ActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    Widget content(IconData icon, String label) => FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [Icon(icon, size: 18), Gaps.w4, Text(label)],
-      ),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final danger = context.status.danger;
+    // No color here: each button's foreground color must win.
+    final labelStyle = TextStyle(
+      fontSize: theme.textTheme.labelLarge?.fontSize,
+      fontWeight: FontWeight.w800,
     );
-    const minSize = Size(0, 44);
-    const padding = EdgeInsets.symmetric(horizontal: Gaps.sm);
-
-    return Row(
+    Widget content(IconData icon, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (final (i, action) in actions.indexed) ...[
-          if (i > 0) Gaps.w8,
-          Expanded(
-            child: switch (action) {
-              StudentAction.checkIn => FilledButton(
-                onPressed: () => onAction(action),
-                style: FilledButton.styleFrom(
-                  backgroundColor: context.status.success,
-                  foregroundColor: context.status.onFill(
-                    context.status.success,
-                  ),
-                  minimumSize: minSize,
-                  padding: padding,
-                ),
-                child: content(Icons.login_rounded, action.label(l10n)),
-              ),
-              StudentAction.checkOut => FilledButton(
-                onPressed: () => onAction(action),
-                style: FilledButton.styleFrom(
-                  backgroundColor: context.status.info,
-                  foregroundColor: context.status.onFill(context.status.info),
-                  minimumSize: minSize,
-                  padding: padding,
-                ),
-                child: content(Icons.logout_rounded, action.label(l10n)),
-              ),
-              StudentAction.absent => OutlinedButton(
-                onPressed: () => onAction(action),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: context.status.danger,
-                  side: BorderSide(color: context.status.danger),
-                  minimumSize: minSize,
-                  padding: padding,
-                ),
-                child: content(Icons.close_rounded, action.label(l10n)),
-              ),
-            },
+        Icon(icon, size: 17),
+        Gaps.w4,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: labelStyle,
           ),
-        ],
+        ),
+      ],
+    );
+    const minSize = Size(0, 46);
+    const padding = EdgeInsets.symmetric(horizontal: Gaps.xs + 2);
+    const shape = StadiumBorder();
+
+    Widget button(StudentAction action) => switch (action) {
+      StudentAction.checkIn => FilledButton(
+        onPressed: () => onAction(action),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.accent,
+          foregroundColor: AppColors.onAccent,
+          minimumSize: minSize,
+          padding: padding,
+          shape: shape,
+        ),
+        child: content(Icons.login_rounded, action.label(l10n)),
+      ),
+      // Calm on purpose: on a pickup it stays visible all the way
+      // to school, so it must not compete with "Check in".
+      StudentAction.checkOut => OutlinedButton(
+        onPressed: () => onAction(action),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          side: BorderSide(color: scheme.outline, width: 1.2),
+          minimumSize: minSize,
+          padding: padding,
+          shape: shape,
+        ),
+        child: content(Icons.logout_rounded, action.label(l10n)),
+      ),
+      StudentAction.absent => FilledButton(
+        onPressed: () => onAction(action),
+        style: FilledButton.styleFrom(
+          backgroundColor: danger.withValues(alpha: .12),
+          foregroundColor: danger,
+          minimumSize: minSize,
+          padding: padding,
+          shape: shape,
+        ),
+        child: content(Icons.close_rounded, action.label(l10n)),
+      ),
+    };
+
+    // Three never fit one row with full labels: the main action gets its
+    // own row, the other two share the next.
+    final main = actions.contains(StudentAction.checkIn) && actions.length > 2
+        ? StudentAction.checkIn
+        : null;
+    final rest = [
+      for (final a in actions)
+        if (a != main) a,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (main != null) ...[button(main), Gaps.h8],
+        Row(
+          children: [
+            for (final (i, action) in rest.indexed) ...[
+              if (i > 0) Gaps.w8,
+              Expanded(child: button(action)),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -565,27 +646,67 @@ class _StatusLine extends StatelessWidget {
         student.shortNote!,
     ];
 
+    final theme = Theme.of(context);
     return Container(
-      constraints: const BoxConstraints(minHeight: 44),
-      padding: const EdgeInsetsDirectional.only(start: Gaps.md),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 6, 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.xl),
       ),
       child: Row(
         children: [
-          Icon(boardingIcon(status), color: color, size: 20),
-          Gaps.w8,
-          Expanded(
-            child: Text(
-              details.join(' · '),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: color, fontWeight: FontWeight.w700),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: Icon(
+              _badgeIcon(status),
+              color: context.status.onFill(color),
+              size: 17,
             ),
           ),
+          Gaps.w8,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  details.first,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (details.length > 1)
+                  Text(
+                    details.skip(1).join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Gaps.w4,
           TextButton(
             onPressed: onToggleEdit,
+            style: TextButton.styleFrom(
+              backgroundColor: theme.colorScheme.surface,
+              foregroundColor: theme.colorScheme.onSurface,
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: Gaps.md),
+              shape: const StadiumBorder(),
+              textStyle: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             child: Text(editing ? l10n.cancel : l10n.change),
           ),
         ],

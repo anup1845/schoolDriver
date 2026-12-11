@@ -78,6 +78,7 @@ class TripViewModel extends BaseViewModel {
   List<RouteStudent> _students = const [];
   bool _loaded = false;
   String _query = '';
+  StudentFilter _filter = StudentFilter.all;
   final Set<int> _markingStudents = {};
   final Map<int, StudentAction> _markingStops = {};
   StudentAction? _markingEveryone;
@@ -89,6 +90,7 @@ class TripViewModel extends BaseViewModel {
   bool get isLoaded => _loaded;
   bool get isEnding => _ending;
   String get query => _query;
+  StudentFilter get filter => _filter;
 
   /// The server stopped the trip (e.g. ended from another device).
   bool get endedRemotely => _endedRemotely;
@@ -140,13 +142,17 @@ class TripViewModel extends BaseViewModel {
   /// the route come last, in API order.
   List<StopGroup> get groups {
     final q = _query.trim().toLowerCase();
-    final visible = q.isEmpty
-        ? _students
-        : _students.where(
-            (s) =>
-                s.fullName.toLowerCase().contains(q) ||
-                (s.rollNo?.toLowerCase().contains(q) ?? false),
-          );
+    final visible = _students.where(
+      (s) =>
+          (q.isEmpty ||
+              s.fullName.toLowerCase().contains(q) ||
+              (s.rollNo?.toLowerCase().contains(q) ?? false)) &&
+          switch (_filter) {
+            StudentFilter.all => true,
+            StudentFilter.waiting => s.isExpected && !s.isSettled(type),
+            StudentFilter.done => s.isSettled(type),
+          },
+    );
 
     final byStop = <int, List<RouteStudent>>{};
     for (final s in visible) {
@@ -209,6 +215,12 @@ class TripViewModel extends BaseViewModel {
 
   void search(String value) {
     _query = value;
+    notify();
+  }
+
+  void setFilter(StudentFilter value) {
+    if (_filter == value) return;
+    _filter = value;
     notify();
   }
 
@@ -358,3 +370,6 @@ class TripViewModel extends BaseViewModel {
     super.dispose();
   }
 }
+
+/// Quick filter above the student list.
+enum StudentFilter { all, waiting, done }

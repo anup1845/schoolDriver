@@ -7,129 +7,173 @@ import 'package:provider/provider.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/services/trip_tracking_service.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/utils/date_time_utils.dart';
 import '../../../core/widgets/pulse_dot.dart';
 import '../../../data/models/trip_session.dart';
 import '../../../data/models/trip_type.dart';
 
-/// Gradient header: trip type, route, bus, live elapsed time and GPS state.
+/// Compact header so the map gets the height: back, the route with the
+/// trip type and bus, GPS state, and an ink strip with three glanceable
+/// numbers (marked, on the bus, elapsed) over a lime progress bar.
 class TripHeader extends StatelessWidget {
-  const TripHeader({super.key, required this.session, this.onBack});
+  const TripHeader({
+    super.key,
+    required this.session,
+    required this.marked,
+    required this.total,
+    this.onBus,
+    this.onBack,
+  });
 
   final TripSession session;
+  final int marked;
+  final int total;
+
+  /// Students on the bus right now; `null` while loading.
+  final int? onBus;
   final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final vehicle = session.vehicle;
     final isPickup = session.type == TripType.pickup;
+    final bus = [
+      vehicle?.name,
+      vehicle?.nameplate,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+    final allMarked = total > 0 && marked == total;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppColors.brandGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(Radii.xl)),
-      ),
+    return Padding(
       padding: EdgeInsets.fromLTRB(
-        Gaps.sm,
-        MediaQuery.of(context).padding.top + Gaps.xs,
         Gaps.lg,
-        Gaps.xl,
+        MediaQuery.paddingOf(context).top + Gaps.sm,
+        Gaps.lg,
+        Gaps.md,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              IconButton(
+              IconButton.outlined(
                 onPressed: onBack,
-                color: Colors.white,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(46, 46),
+                  backgroundColor: scheme.surfaceContainerLow,
+                  side: BorderSide(color: scheme.outlineVariant),
+                ),
                 icon: const BackButtonIcon(),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Gaps.md,
-                  vertical: Gaps.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: isPickup ? AppColors.accent : Colors.white,
-                  borderRadius: BorderRadius.circular(Radii.sm),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Gaps.w12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      isPickup
-                          ? Icons.wb_sunny_rounded
-                          : Icons.nights_stay_rounded,
-                      size: 16,
-                      color: AppColors.primaryDark,
-                    ),
-                    Gaps.w4,
                     Text(
-                      session.type.tripLabel(l10n),
-                      style: const TextStyle(
-                        color: AppColors.primaryDark,
+                      session.route?.title ?? vehicle?.name ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
+                        letterSpacing: -.3,
                       ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(
+                          isPickup
+                              ? Icons.wb_sunny_outlined
+                              : Icons.nights_stay_outlined,
+                          size: 14,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        Gaps.w4,
+                        Flexible(
+                          child: Text(
+                            [
+                              session.type.tripLabel(l10n),
+                              if (bus.isNotEmpty) bus,
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              const GpsStatusPill(),
             ],
           ),
           Gaps.h12,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gaps.md),
-            child: Row(
+          Container(
+            decoration: Surfaces.hero(context, radius: Radii.md),
+            padding: const EdgeInsets.fromLTRB(
+              Gaps.xs,
+              Gaps.md,
+              Gaps.xs,
+              Gaps.md,
+            ),
+            child: Column(
               children: [
-                Hero(
-                  tag: 'bus-${session.scheduleId}',
-                  child: Container(
-                    width: 54,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .15),
-                      borderRadius: BorderRadius.circular(Radii.md),
-                    ),
-                    child: const Icon(
-                      Icons.directions_bus_rounded,
-                      color: Colors.white,
-                      size: 30,
-                    ),
-                  ),
-                ),
-                Gaps.w12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                IntrinsicHeight(
+                  child: Row(
                     children: [
-                      Text(
-                        session.route?.title ?? vehicle?.name ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                      Expanded(
+                        child: _StatTile(
+                          value: '$marked/$total',
+                          label: l10n.marked,
+                          highlight: true,
                         ),
                       ),
-                      Gaps.h4,
-                      Text(
-                        [
-                          vehicle?.name,
-                          vehicle?.nameplate,
-                        ].whereType<String>().join(' · '),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white70,
+                      const _StripDivider(),
+                      Expanded(
+                        child: _StatTile(
+                          value: onBus == null ? '–' : '$onBus',
+                          label: l10n.onBus,
                         ),
+                      ),
+                      const _StripDivider(),
+                      Expanded(
+                        child: _ElapsedTile(startedAt: session.startedAt),
                       ),
                     ],
                   ),
                 ),
-                _ElapsedClock(startedAt: session.startedAt),
+                Gaps.h12,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Gaps.md),
+                  child: Semantics(
+                    label: l10n.studentsMarked(marked, total),
+                    excludeSemantics: true,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: total == 0 ? 0 : marked / total),
+                      duration: Motion.reduce(context)
+                          ? Duration.zero
+                          : Motion.slow,
+                      curve: Motion.enter,
+                      builder: (_, value, _) => ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: value,
+                          minHeight: 5,
+                          backgroundColor: Colors.white.withValues(alpha: .12),
+                          color: allMarked
+                              ? Swatches.limeBright
+                              : AppColors.accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -139,16 +183,78 @@ class TripHeader extends StatelessWidget {
   }
 }
 
-class _ElapsedClock extends StatefulWidget {
-  const _ElapsedClock({this.startedAt});
+class _StripDivider extends StatelessWidget {
+  const _StripDivider();
+
+  @override
+  Widget build(BuildContext context) => VerticalDivider(
+    width: 1,
+    thickness: 1,
+    color: Colors.white.withValues(alpha: .12),
+  );
+}
+
+/// Big number over a small label, on the ink strip.
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.value,
+    required this.label,
+    this.highlight = false,
+  });
+
+  final String value;
+  final String label;
+
+  /// Lime number: the one the driver is working towards.
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Gaps.sm),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: highlight ? AppColors.accent : Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: Colors.white.withValues(alpha: .66),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Elapsed time since the trip started, ticking every second.
+class _ElapsedTile extends StatefulWidget {
+  const _ElapsedTile({this.startedAt});
 
   final DateTime? startedAt;
 
   @override
-  State<_ElapsedClock> createState() => _ElapsedClockState();
+  State<_ElapsedTile> createState() => _ElapsedTileState();
 }
 
-class _ElapsedClockState extends State<_ElapsedClock> {
+class _ElapsedTileState extends State<_ElapsedTile> {
   Timer? _timer;
 
   @override
@@ -168,29 +274,15 @@ class _ElapsedClockState extends State<_ElapsedClock> {
   @override
   Widget build(BuildContext context) {
     final started = widget.startedAt;
-    if (started == null) return const SizedBox.shrink();
-    var elapsed = DateTime.now().difference(started);
+    var elapsed = started == null
+        ? Duration.zero
+        : DateTime.now().difference(started);
     if (elapsed.isNegative) elapsed = Duration.zero;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          DateTimeUtils.formatElapsed(elapsed),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            fontFeatures: [FontFeature.tabularFigures()],
-          ),
-        ),
-        Text(
-          context.l10n.tripStartedAt(
-            DateTimeUtils.formatTime(started, context.localeName),
-          ),
-          style: const TextStyle(color: Colors.white70, fontSize: 11),
-        ),
-      ],
-    );
+    final h = elapsed.inHours;
+    final m = (elapsed.inMinutes % 60).toString().padLeft(2, '0');
+    // h:mm reads the same in every language.
+    final value = started == null ? '–' : '$h:$m';
+    return _StatTile(value: value, label: context.l10n.elapsed);
   }
 }
 
@@ -238,143 +330,30 @@ class GpsStatusPill extends StatelessWidget {
       ),
       child: Container(
         key: ValueKey(label),
-        padding: const EdgeInsets.fromLTRB(4, 2, Gaps.md, 2),
+        height: 36,
+        padding: const EdgeInsetsDirectional.fromSTEB(6, 0, Gaps.md, 0),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(Radii.xl),
+          color: color.withValues(alpha: .1),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PulseDot(color: color, size: 8, animate: pulse),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
+            PulseDot(
+              color: color,
+              size: 8,
+              animate: pulse && !Motion.reduce(context),
+            ),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: color),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// "X / Y students marked" with an animated bar and percentage ring.
-class TripProgressCard extends StatelessWidget {
-  const TripProgressCard({
-    super.key,
-    required this.marked,
-    required this.total,
-    this.onBus,
-  });
-
-  final int marked;
-  final int total;
-
-  /// Students on the bus right now; hidden when `null`.
-  final int? onBus;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final progress = total == 0 ? 0.0 : marked / total;
-    final done = total > 0 && marked == total;
-    final color = done ? context.status.success : theme.colorScheme.primary;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(Gaps.lg),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: progress),
-          duration: 600.ms,
-          curve: Curves.easeOutCubic,
-          builder: (context, value, _) => Row(
-            children: [
-              SizedBox(
-                width: 54,
-                height: 54,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: value,
-                      strokeWidth: 6,
-                      strokeCap: StrokeCap.round,
-                      color: color,
-                      backgroundColor: color.withValues(alpha: .12),
-                    ),
-                    Center(
-                      child: AnimatedSwitcher(
-                        duration: 300.ms,
-                        transitionBuilder: (c, a) =>
-                            ScaleTransition(scale: a, child: c),
-                        child: done
-                            ? Icon(
-                                Icons.check_rounded,
-                                key: const ValueKey('done'),
-                                color: context.status.success,
-                              )
-                            : Text(
-                                '${(value * 100).round()}%',
-                                key: const ValueKey('pct'),
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Gaps.w16,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.studentsMarked(marked, total),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Gaps.h8,
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(Radii.sm),
-                      child: LinearProgressIndicator(
-                        value: value,
-                        minHeight: 8,
-                        color: color,
-                        backgroundColor: color.withValues(alpha: .12),
-                      ),
-                    ),
-                    if (onBus != null) ...[
-                      Gaps.h8,
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.directions_bus_rounded,
-                            size: 16,
-                            color: context.status.info,
-                          ),
-                          Gaps.w4,
-                          Text(
-                            context.l10n.onBusCount(onBus!),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: context.status.info,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

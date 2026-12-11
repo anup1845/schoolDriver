@@ -49,6 +49,36 @@ class TodaySchedulesViewModel extends BaseViewModel {
 
   bool isStarting(DutySchedule s, TripType t) => _startingKey == _key(s.id, t);
 
+  /// Pickup + drop of every run today.
+  int get tripsTotal => _items.length * TripType.values.length;
+
+  int get tripsDone => _items.fold(
+    0,
+    (n, s) =>
+        n +
+        TripType.values
+            .where((t) => s.statusOf(t) == TripStatus.completed)
+            .length,
+  );
+
+  /// The first trip that can be started now, in time order (pickup first).
+  ({DutySchedule schedule, TripType type})? get nextTrip {
+    for (final schedule in _items) {
+      for (final type in TripType.values) {
+        if (actionFor(schedule, type) == TripAction.start) {
+          return (schedule: schedule, type: type);
+        }
+      }
+    }
+    return null;
+  }
+
+  /// Some trip cannot start because another one is running.
+  bool get hasBlockedTrips => _items.any(
+    (s) =>
+        TripType.values.any((t) => actionFor(s, t) == TripAction.unavailable),
+  );
+
   Future<void> load() async {
     setBusy(true);
     // Both calls run in parallel.

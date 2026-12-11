@@ -562,4 +562,232 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get heroNextTrip => 'Next trip';
+
+  @override
+  String get heroInProgress => 'In progress';
+
+  @override
+  String get heroAllDoneTitle => 'All done for today';
+
+  @override
+  String get heroAllDoneMessage =>
+      'Every trip is completed. Thank you, drive safe!';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String tripsDone(int done, int total) {
+    return '$done of $total trips done';
+  }
+
+  @override
+  String get startPickup => 'Start pickup';
+
+  @override
+  String get startDrop => 'Start drop';
+
+  @override
+  String get continueTripLong => 'Continue trip';
+
+  @override
+  String stopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startsAt(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get openSettingsTooltip => 'Profile and settings';
+
+  @override
+  String get elapsed => 'Elapsed';
+
+  @override
+  String get marked => 'Marked';
+
+  @override
+  String get onBus => 'On bus';
+
+  @override
+  String studentsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students left',
+      one: '1 student left',
+      zero: 'All students marked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get switchToDark => 'Switch to dark mode';
+
+  @override
+  String get switchToLight => 'Switch to light mode';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterWaiting => 'Waiting';
+
+  @override
+  String get filterDone => 'Done';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingGetStarted => 'Get started';
+
+  @override
+  String get onboardingTitle1 => 'Every route.\nRight on time.';
+
+  @override
+  String get onboardingBody1 =>
+      'Your duties for the day are ready the moment you sign in.';
+
+  @override
+  String get onboardingTitle2 => 'Live tracking,\nbuilt in.';
+
+  @override
+  String get onboardingBody2 =>
+      'The school sees the bus move in real time, even when the signal drops.';
+
+  @override
+  String get onboardingTitle3 => 'Every student,\naccounted for.';
+
+  @override
+  String get onboardingBody3 =>
+      'Check students in and out at each stop with a single tap.';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get onboardingChipOnTheWay => 'On the way';
+
+  @override
+  String get onboardingChipArrived => 'Arrived on time';
+
+  @override
+  String get onboardingLive => 'LIVE';
+
+  @override
+  String get onboardingNoticeTitle => 'Bus arriving soon';
+
+  @override
+  String get onboardingOnBoard => 'on board';
+
+  @override
+  String onboardingEtaMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min away',
+      one: '1 min away',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingArrivedTitle => 'Arrived at school';
+
+  @override
+  String get onboardingArrivedBody => 'Right on time';
+
+  @override
+  String get signingIn => 'Signing in…';
+
+  @override
+  String get splashStepSession => 'Checking your sign-in…';
+
+  @override
+  String get splashStepTrips => 'Loading today\'s trips…';
+
+  @override
+  String get splashStepReady => 'All set';
+
+  @override
+  String get splashProgress => 'Loading';
+
+  @override
+  String get todayStatTrips => 'Trips done';
+
+  @override
+  String get todayStatStudents => 'Students';
+
+  @override
+  String get todayStatDuties => 'Duties';
+
+  @override
+  String get todayBadgeUpcoming => 'Upcoming';
+
+  @override
+  String get studentsSheetTitle => 'Students';
+
+  @override
+  String get mapUnavailable => 'No map for this route';
+
+  @override
+  String get showStudentList => 'Show student list';
+
+  @override
+  String get hideStudentList => 'Hide student list';
+
+  @override
+  String get settingsDriverRole => 'Driver';
+
+  @override
+  String get permissionAllow => 'Allow';
+
+  @override
+  String permissionsSummary(int granted, int total) {
+    return '$granted of $total allowed';
+  }
+
+  @override
+  String get permissionsAllSet => 'Everything is set for live tracking';
+
+  @override
+  String get permissionsNeedAttention => 'Allow these so GPS keeps sharing';
+
+  @override
+  String logoutSubtitle(String name) {
+    return 'Signed in as $name';
+  }
 }

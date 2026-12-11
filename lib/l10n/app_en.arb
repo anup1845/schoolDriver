@@ -309,5 +309,133 @@
         "type": "int"
       }
     }
+  },
+  "heroNextTrip": "Next trip",
+  "heroInProgress": "In progress",
+  "heroAllDoneTitle": "All done for today",
+  "heroAllDoneMessage": "Every trip is completed. Thank you, drive safe!",
+  "today": "Today",
+  "tripsDone": "{done} of {total} trips done",
+  "@tripsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "startPickup": "Start pickup",
+  "startDrop": "Start drop",
+  "continueTripLong": "Continue trip",
+  "stopsCount": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "@stopsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startsAt": "Starts {time}",
+  "@startsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "openSettingsTooltip": "Profile and settings",
+  "elapsed": "Elapsed",
+  "marked": "Marked",
+  "onBus": "On bus",
+  "studentsLeft": "{count, plural, =0{All students marked} =1{1 student left} other{{count} students left}}",
+  "@studentsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "switchToDark": "Switch to dark mode",
+  "switchToLight": "Switch to light mode",
+  "account": "Account",
+  "filterAll": "All",
+  "filterWaiting": "Waiting",
+  "filterDone": "Done",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get started",
+  "onboardingTitle1": "Every route.\nRight on time.",
+  "onboardingBody1": "Your duties for the day are ready the moment you sign in.",
+  "onboardingTitle2": "Live tracking,\nbuilt in.",
+  "onboardingBody2": "The school sees the bus move in real time, even when the signal drops.",
+  "onboardingTitle3": "Every student,\naccounted for.",
+  "onboardingBody3": "Check students in and out at each stop with a single tap.",
+  "onboardingStep": "Step {current} of {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingChipOnTheWay": "On the way",
+  "onboardingChipArrived": "Arrived on time",
+  "onboardingLive": "LIVE",
+  "onboardingNoticeTitle": "Bus arriving soon",
+  "onboardingOnBoard": "on board",
+  "onboardingEtaMinutes": "{minutes, plural, =1{1 min away} other{{minutes} min away}}",
+  "onboardingArrivedTitle": "Arrived at school",
+  "onboardingArrivedBody": "Right on time",
+  "@onboardingEtaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "signingIn": "Signing in…",
+  "splashStepSession": "Checking your sign-in…",
+  "splashStepTrips": "Loading today's trips…",
+  "splashStepReady": "All set",
+  "splashProgress": "Loading",
+  "todayStatTrips": "Trips done",
+  "todayStatStudents": "Students",
+  "todayStatDuties": "Duties",
+  "todayBadgeUpcoming": "Upcoming",
+  "studentsSheetTitle": "Students",
+  "mapUnavailable": "No map for this route",
+  "showStudentList": "Show student list",
+  "hideStudentList": "Hide student list",
+  "settingsDriverRole": "Driver",
+  "permissionAllow": "Allow",
+  "permissionsSummary": "{granted} of {total} allowed",
+  "@permissionsSummary": {
+    "placeholders": {
+      "granted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "permissionsAllSet": "Everything is set for live tracking",
+  "permissionsNeedAttention": "Allow these so GPS keeps sharing",
+  "logoutSubtitle": "Signed in as {name}",
+  "@logoutSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

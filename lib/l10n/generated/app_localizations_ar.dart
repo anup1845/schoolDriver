@@ -564,4 +564,232 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get heroNextTrip => 'الرحلة التالية';
+
+  @override
+  String get heroInProgress => 'جارية الآن';
+
+  @override
+  String get heroAllDoneTitle => 'انتهت رحلات اليوم';
+
+  @override
+  String get heroAllDoneMessage => 'اكتملت جميع الرحلات. شكرًا لك، قُد بأمان!';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String tripsDone(int done, int total) {
+    return '$done من $total رحلات مكتملة';
+  }
+
+  @override
+  String get startPickup => 'ابدأ رحلة الذهاب';
+
+  @override
+  String get startDrop => 'ابدأ رحلة العودة';
+
+  @override
+  String get continueTripLong => 'متابعة الرحلة';
+
+  @override
+  String stopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محطات',
+      one: 'محطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startsAt(String time) {
+    return 'تبدأ $time';
+  }
+
+  @override
+  String get openSettingsTooltip => 'الملف الشخصي والإعدادات';
+
+  @override
+  String get elapsed => 'المدة';
+
+  @override
+  String get marked => 'مسجّل';
+
+  @override
+  String get onBus => 'في الحافلة';
+
+  @override
+  String studentsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count طلاب',
+      one: 'بقي طالب واحد',
+      zero: 'تم تسجيل جميع الطلاب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appearance => 'المظهر';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get switchToDark => 'التبديل إلى الوضع الداكن';
+
+  @override
+  String get switchToLight => 'التبديل إلى الوضع الفاتح';
+
+  @override
+  String get account => 'الحساب';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterWaiting => 'بانتظار';
+
+  @override
+  String get filterDone => 'تم';
+
+  @override
+  String get onboardingSkip => 'تخطي';
+
+  @override
+  String get onboardingNext => 'التالي';
+
+  @override
+  String get onboardingGetStarted => 'ابدأ الآن';
+
+  @override
+  String get onboardingTitle1 => 'كل مسار.\nفي موعده تمامًا.';
+
+  @override
+  String get onboardingBody1 => 'مهامك لليوم جاهزة بمجرد تسجيل الدخول.';
+
+  @override
+  String get onboardingTitle2 => 'تتبّع مباشر\nمدمج.';
+
+  @override
+  String get onboardingBody2 =>
+      'ترى المدرسة الحافلة تتحرك لحظة بلحظة، حتى عند ضعف الإشارة.';
+
+  @override
+  String get onboardingTitle3 => 'كل طالب\nفي مكانه.';
+
+  @override
+  String get onboardingBody3 =>
+      'سجّل صعود الطلاب ونزولهم في كل محطة بلمسة واحدة.';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'الخطوة $current من $total';
+  }
+
+  @override
+  String get onboardingChipOnTheWay => 'في الطريق';
+
+  @override
+  String get onboardingChipArrived => 'وصل في الموعد';
+
+  @override
+  String get onboardingLive => 'مباشر';
+
+  @override
+  String get onboardingNoticeTitle => 'الحافلة تقترب';
+
+  @override
+  String get onboardingOnBoard => 'على متن الحافلة';
+
+  @override
+  String onboardingEtaMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'على بعد $minutes دقيقة',
+      few: 'على بعد $minutes دقائق',
+      two: 'على بعد دقيقتين',
+      one: 'على بعد دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingArrivedTitle => 'وصلت إلى المدرسة';
+
+  @override
+  String get onboardingArrivedBody => 'في الموعد تمامًا';
+
+  @override
+  String get signingIn => 'جارٍ تسجيل الدخول…';
+
+  @override
+  String get splashStepSession => 'جارٍ التحقق من تسجيل الدخول…';
+
+  @override
+  String get splashStepTrips => 'جارٍ تحميل رحلات اليوم…';
+
+  @override
+  String get splashStepReady => 'كل شيء جاهز';
+
+  @override
+  String get splashProgress => 'جارٍ التحميل';
+
+  @override
+  String get todayStatTrips => 'رحلات منجزة';
+
+  @override
+  String get todayStatStudents => 'الطلاب';
+
+  @override
+  String get todayStatDuties => 'المهام';
+
+  @override
+  String get todayBadgeUpcoming => 'قادمة';
+
+  @override
+  String get studentsSheetTitle => 'الطلاب';
+
+  @override
+  String get mapUnavailable => 'لا توجد خريطة لهذا المسار';
+
+  @override
+  String get showStudentList => 'عرض قائمة الطلاب';
+
+  @override
+  String get hideStudentList => 'إخفاء قائمة الطلاب';
+
+  @override
+  String get settingsDriverRole => 'سائق';
+
+  @override
+  String get permissionAllow => 'سماح';
+
+  @override
+  String permissionsSummary(int granted, int total) {
+    return '$granted من $total مسموح';
+  }
+
+  @override
+  String get permissionsAllSet => 'كل شيء جاهز للتتبع المباشر';
+
+  @override
+  String get permissionsNeedAttention => 'اسمح بها ليستمر إرسال الموقع';
+
+  @override
+  String logoutSubtitle(String name) {
+    return 'مسجّل الدخول باسم $name';
+  }
 }

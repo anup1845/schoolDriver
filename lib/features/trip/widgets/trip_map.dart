@@ -359,7 +359,11 @@ class _MapButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: highlighted ? scheme.primary : scheme.surface,
+      color: highlighted
+          ? scheme.primary
+          : scheme.brightness == Brightness.dark
+          ? scheme.surfaceContainerHigh
+          : scheme.surface,
       elevation: 3,
       shadowColor: Colors.black26,
       borderRadius: BorderRadius.circular(Radii.sm),

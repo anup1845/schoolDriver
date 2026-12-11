@@ -1,4 +1,3 @@
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
@@ -28,7 +27,9 @@ class SchoolActionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final checkOut = action == StudentAction.checkOut;
-    final color = checkOut ? context.status.info : context.status.success;
+    final color = checkOut
+        ? Theme.of(context).colorScheme.primary
+        : context.status.success;
 
     return Card(
       child: Padding(
@@ -61,7 +62,7 @@ class SchoolActionCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
@@ -100,7 +101,7 @@ class SchoolActionCard extends StatelessWidget {
           ],
         ),
       ),
-    ).animate().fadeIn(duration: 300.ms).slideY(begin: .08);
+    );
   }
 }
 
@@ -133,7 +134,7 @@ class ClockWarningBanner extends StatelessWidget {
                   l10n.clockWrongTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: color,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
@@ -145,6 +146,6 @@ class ClockWarningBanner extends StatelessWidget {
           ),
         ],
       ),
-    ).animate().fadeIn().shakeX(hz: 3, amount: 3, duration: 400.ms);
+    );
   }
 }

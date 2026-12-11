@@ -1,6 +1,6 @@
 /// Clean map styles: hides business POIs and transit clutter so the route,
-/// stops and bus stand out. Neutral Steel Grey / Glacier Blue from the
-/// design plate, so the teal route and amber bus are the only accents.
+/// stops and bus stand out. Warm paper and ink neutrals that match the app,
+/// so the route line and the lime bus are the only accents.
 abstract final class MapStyles {
   static const String light = '''
 [
@@ -8,24 +8,24 @@ abstract final class MapStyles {
   {"featureType":"poi","elementType":"labels.icon","stylers":[{"visibility":"off"}]},
   {"featureType":"transit","elementType":"labels.icon","stylers":[{"visibility":"off"}]},
   {"featureType":"road","elementType":"geometry","stylers":[{"color":"#ffffff"}]},
-  {"featureType":"road.arterial","elementType":"geometry","stylers":[{"color":"#f3f4f6"}]},
-  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#fff2d9"}]},
-  {"featureType":"landscape","elementType":"geometry","stylers":[{"color":"#eef0f2"}]},
-  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#b9deff"}]}
+  {"featureType":"road.arterial","elementType":"geometry","stylers":[{"color":"#f4f5f0"}]},
+  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#f1f7d6"}]},
+  {"featureType":"landscape","elementType":"geometry","stylers":[{"color":"#eff0ea"}]},
+  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#c9dfe8"}]}
 ]
 ''';
 
   static const String dark = '''
 [
-  {"elementType":"geometry","stylers":[{"color":"#0f1115"}]},
-  {"elementType":"labels.text.fill","stylers":[{"color":"#9ca3af"}]},
-  {"elementType":"labels.text.stroke","stylers":[{"color":"#0f1115"}]},
+  {"elementType":"geometry","stylers":[{"color":"#0b0c0a"}]},
+  {"elementType":"labels.text.fill","stylers":[{"color":"#a4aa9a"}]},
+  {"elementType":"labels.text.stroke","stylers":[{"color":"#0b0c0a"}]},
   {"featureType":"poi.business","stylers":[{"visibility":"off"}]},
   {"featureType":"poi","elementType":"labels.icon","stylers":[{"visibility":"off"}]},
   {"featureType":"transit","elementType":"labels.icon","stylers":[{"visibility":"off"}]},
-  {"featureType":"road","elementType":"geometry","stylers":[{"color":"#2a2f36"}]},
-  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#4b5563"}]},
-  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#0a1f44"}]}
+  {"featureType":"road","elementType":"geometry","stylers":[{"color":"#23271f"}]},
+  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#3a4130"}]},
+  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#0f1a1e"}]}
 ]
 ''';
 }

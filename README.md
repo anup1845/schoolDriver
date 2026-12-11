@@ -141,8 +141,8 @@ guardian "Reached School Safely" while the bus is still on the road.
    `updateDeviceToken`. The spot is marked `TODO(push)` in `LoginViewModel`.
 3. **Maps key**: restrict the key in Google Cloud Console (Android package +
    SHA-1, iOS bundle ID) before release.
-4. **Fonts**: `google_fonts` downloads Plus Jakarta Sans at runtime. To bundle
-   it offline, add the font files as assets.
+4. **Fonts**: Inter and Noto Kufi Arabic ship in `assets/fonts` (OFL, licences
+   alongside), so the app needs no network for fonts.
 5. **HTTPS**: the dev server uses plain http, which is allowed only in
    debug/profile builds on Android and for `nip.io` on iOS. Production
    servers must use https.

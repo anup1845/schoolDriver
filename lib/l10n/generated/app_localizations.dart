@@ -973,6 +973,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 student is still on the bus.} other{{count} students are still on the bus.}}'**
   String endTripDropOnBusWarning(int count);
+
+  /// No description provided for @heroNextTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next trip'**
+  String get heroNextTrip;
+
+  /// No description provided for @heroInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get heroInProgress;
+
+  /// No description provided for @heroAllDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get heroAllDoneTitle;
+
+  /// No description provided for @heroAllDoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every trip is completed. Thank you, drive safe!'**
+  String get heroAllDoneMessage;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @tripsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} trips done'**
+  String tripsDone(int done, int total);
+
+  /// No description provided for @startPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Start pickup'**
+  String get startPickup;
+
+  /// No description provided for @startDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Start drop'**
+  String get startDrop;
+
+  /// No description provided for @continueTripLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue trip'**
+  String get continueTripLong;
+
+  /// No description provided for @stopsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String stopsCount(int count);
+
+  /// No description provided for @startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String startsAt(String time);
+
+  /// No description provided for @openSettingsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and settings'**
+  String get openSettingsTooltip;
+
+  /// No description provided for @elapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed'**
+  String get elapsed;
+
+  /// No description provided for @marked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked'**
+  String get marked;
+
+  /// No description provided for @onBus.
+  ///
+  /// In en, this message translates to:
+  /// **'On bus'**
+  String get onBus;
+
+  /// No description provided for @studentsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All students marked} =1{1 student left} other{{count} students left}}'**
+  String studentsLeft(int count);
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @switchToDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark mode'**
+  String get switchToDark;
+
+  /// No description provided for @switchToLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light mode'**
+  String get switchToLight;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get filterWaiting;
+
+  /// No description provided for @filterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get filterDone;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every route.\nRight on time.'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your duties for the day are ready the moment you sign in.'**
+  String get onboardingBody1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Live tracking,\nbuilt in.'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'The school sees the bus move in real time, even when the signal drops.'**
+  String get onboardingBody2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every student,\naccounted for.'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Check students in and out at each stop with a single tap.'**
+  String get onboardingBody3;
+
+  /// No description provided for @onboardingStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String onboardingStep(int current, int total);
+
+  /// No description provided for @onboardingChipOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get onboardingChipOnTheWay;
+
+  /// No description provided for @onboardingChipArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived on time'**
+  String get onboardingChipArrived;
+
+  /// No description provided for @onboardingLive.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get onboardingLive;
+
+  /// No description provided for @onboardingNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus arriving soon'**
+  String get onboardingNoticeTitle;
+
+  /// No description provided for @onboardingOnBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'on board'**
+  String get onboardingOnBoard;
+
+  /// No description provided for @onboardingEtaMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min away} other{{minutes} min away}}'**
+  String onboardingEtaMinutes(int minutes);
+
+  /// No description provided for @onboardingArrivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at school'**
+  String get onboardingArrivedTitle;
+
+  /// No description provided for @onboardingArrivedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Right on time'**
+  String get onboardingArrivedBody;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get signingIn;
+
+  /// No description provided for @splashStepSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your sign-in…'**
+  String get splashStepSession;
+
+  /// No description provided for @splashStepTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading today\'s trips…'**
+  String get splashStepTrips;
+
+  /// No description provided for @splashStepReady.
+  ///
+  /// In en, this message translates to:
+  /// **'All set'**
+  String get splashStepReady;
+
+  /// No description provided for @splashProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get splashProgress;
+
+  /// No description provided for @todayStatTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips done'**
+  String get todayStatTrips;
+
+  /// No description provided for @todayStatStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get todayStatStudents;
+
+  /// No description provided for @todayStatDuties.
+  ///
+  /// In en, this message translates to:
+  /// **'Duties'**
+  String get todayStatDuties;
+
+  /// No description provided for @todayBadgeUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get todayBadgeUpcoming;
+
+  /// No description provided for @studentsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get studentsSheetTitle;
+
+  /// No description provided for @mapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No map for this route'**
+  String get mapUnavailable;
+
+  /// No description provided for @showStudentList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show student list'**
+  String get showStudentList;
+
+  /// No description provided for @hideStudentList.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide student list'**
+  String get hideStudentList;
+
+  /// No description provided for @settingsDriverRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get settingsDriverRole;
+
+  /// No description provided for @permissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permissionAllow;
+
+  /// No description provided for @permissionsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{granted} of {total} allowed'**
+  String permissionsSummary(int granted, int total);
+
+  /// No description provided for @permissionsAllSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is set for live tracking'**
+  String get permissionsAllSet;
+
+  /// No description provided for @permissionsNeedAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow these so GPS keeps sharing'**
+  String get permissionsNeedAttention;
+
+  /// No description provided for @logoutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String logoutSubtitle(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import '../core/services/location_source.dart';
 import '../core/services/permission_service.dart';
 import '../core/services/server_clock.dart';
 import '../core/services/session_manager.dart';
+import '../core/services/theme_controller.dart';
 import '../core/services/trip_tracking_service.dart';
 import '../core/storage/app_preferences.dart';
 import '../core/storage/token_storage.dart';
@@ -29,6 +30,7 @@ class AppDependencies {
     required this.session,
     required this.serverClock,
     required this.localeController,
+    required this.themeController,
     required this.permissions,
     required this.locationSource,
     required this.tracking,
@@ -46,6 +48,12 @@ class AppDependencies {
       AppConfig.setBaseUrl(savedServer);
     }
     final tokens = TokenStorage();
+    if (preferences.isFreshInstall) {
+      // A reinstall on iOS: drop the old Keychain token, so the app starts
+      // signed out and shows the welcome slides.
+      await tokens.clear();
+    }
+    await preferences.markInstalled();
 
     late final SessionManager session;
     final serverClock = ServerClock();
@@ -77,6 +85,7 @@ class AppDependencies {
       session: session,
       serverClock: serverClock,
       localeController: LocaleController(preferences),
+      themeController: ThemeController(preferences),
       permissions: PermissionService(),
       locationSource: locationSource,
       tracking: tracking,
@@ -92,6 +101,7 @@ class AppDependencies {
   final SessionManager session;
   final ServerClock serverClock;
   final LocaleController localeController;
+  final ThemeController themeController;
   final PermissionService permissions;
   final LocationSource locationSource;
   final TripTrackingService tracking;
@@ -116,6 +126,7 @@ class AppDependencies {
     ChangeNotifierProvider<SessionManager>.value(value: session),
     ChangeNotifierProvider<ServerClock>.value(value: serverClock),
     ChangeNotifierProvider<LocaleController>.value(value: localeController),
+    ChangeNotifierProvider<ThemeController>.value(value: themeController),
     ChangeNotifierProvider<TripTrackingService>.value(value: tracking),
   ];
 }

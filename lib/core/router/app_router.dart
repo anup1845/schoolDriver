@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/trip_session.dart';
 import '../../features/auth/login_view.dart';
+import '../../features/onboarding/onboarding_view.dart';
 import '../../features/schedules/today_schedules_view.dart';
 import '../../features/settings/settings_view.dart';
 import '../../features/splash/splash_view.dart';
@@ -11,6 +12,7 @@ import '../services/session_manager.dart';
 
 abstract final class AppRoutes {
   static const splash = '/';
+  static const onboarding = '/welcome';
   static const login = '/login';
   static const today = '/today';
   static const trip = '/trip';
@@ -27,6 +29,10 @@ GoRouter buildRouter(SessionManager session) => GoRouter(
     GoRoute(
       path: AppRoutes.splash,
       pageBuilder: (_, state) => _fade(state, const SplashView()),
+    ),
+    GoRoute(
+      path: AppRoutes.onboarding,
+      pageBuilder: (_, state) => _fade(state, const OnboardingView()),
     ),
     GoRoute(
       path: AppRoutes.login,
@@ -52,14 +58,25 @@ GoRouter buildRouter(SessionManager session) => GoRouter(
   ],
 );
 
+@visibleForTesting
+String? redirectFor(SessionManager session, String location) =>
+    _redirect(session, location);
+
 String? _redirect(SessionManager session, String location) {
   if (session.status == AuthStatus.unknown) {
     return location == AppRoutes.splash ? null : AppRoutes.splash;
   }
   if (!session.isAuthenticated) {
-    return location == AppRoutes.login ? null : AppRoutes.login;
+    // The welcome slides lead to login, so both are open while signed out.
+    // The splash stays too: it decides between the slides and login once
+    // its progress reaches 100%. Without it, restoring a signed-out session
+    // would jump straight to login and the slides could never show.
+    const open = {AppRoutes.splash, AppRoutes.login, AppRoutes.onboarding};
+    return open.contains(location) ? null : AppRoutes.login;
   }
-  if (location == AppRoutes.login) return AppRoutes.today;
+  if (location == AppRoutes.login || location == AppRoutes.onboarding) {
+    return AppRoutes.today;
+  }
   return null;
 }
 

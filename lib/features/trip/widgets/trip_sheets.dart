@@ -56,7 +56,7 @@ class _AbsentSheetState extends State<_AbsentSheet> {
           Text(
             l10n.absentSheetTitle(widget.name),
             style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800),
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           Gaps.h16,
           Wrap(
@@ -128,36 +128,29 @@ class _TripEndedSheet extends StatelessWidget {
           Center(
             child:
                 Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: .4),
-                            blurRadius: 24,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        warn ? Icons.priority_high_rounded : Icons.flag_rounded,
-                        color: Colors.white,
-                        size: 52,
-                      ),
-                    )
-                    .animate()
-                    .scale(duration: 700.ms, curve: Curves.elasticOut)
-                    .then()
-                    .shake(hz: warn ? 4 : 0, duration: 400.ms),
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    warn ? Icons.priority_high_rounded : Icons.flag_rounded,
+                    color: Colors.white,
+                    size: 52,
+                  ),
+                ).animate().scale(
+                  begin: const Offset(.8, .8),
+                  duration: Motion.slow,
+                  curve: Motion.spring,
+                ),
           ),
           Gaps.h16,
           Text(
             warn ? l10n.unmarkedTitle : l10n.tripEndedTitle,
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           Gaps.h8,
