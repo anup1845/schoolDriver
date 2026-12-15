@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,30 +40,104 @@ class TripMap extends StatefulWidget {
   State<TripMap> createState() => _TripMapState();
 }
 
-class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
+class _TripMapState extends State<TripMap> {
   GoogleMapController? _controller;
   late final TripMapViewModel _vm = context.read<TripMapViewModel>();
 
-  late final AnimationController _glide = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1000),
-  )..addListener(() => setState(() {}));
+  /// Moves the bus marker from [_from] to [_to]. Its duration follows the
+  /// gap between GPS fixes, so the bus keeps rolling instead of hopping.
+  ///
+  /// Stepped by a timer, not a 60 fps ticker: on Android the map is a
+  /// native view, so every Flutter frame costs main-thread time too.
+  late final _Glide _glide = _Glide(
+    step: _pushInterval,
+    onTick: _onGlideTick,
+    onDone: () {
+      if (!mounted) return;
+      _pushBus();
+      // The driven part of the route catches up with the bus.
+      setState(() => _polylineCache = null);
+    },
+  );
+
+  /// False while the map cannot be seen: app in the background (GPS keeps
+  /// running there) or covered by the full-screen map.
+  bool get _visible =>
+      _tickersEnabled &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+  bool _tickersEnabled = true;
+
+  /// Fixes this far apart (GPS re-lock, app resumed) jump instead of
+  /// gliding across the map.
+  static const _teleportMetres = 400.0;
+
+  /// How often the bus marker and follow camera are pushed to the native
+  /// map while the bus glides. Each step rebuilds the GoogleMap widget,
+  /// makes the platform map re-decode the bus bitmap on its main thread
+  /// and moves the native camera. On a Galaxy M31 a 10 Hz glide kept the
+  /// main thread ~75% busy (debug build) and Android reported "isn't
+  /// responding" after a while; 60 Hz was far worse. Android steps at 4 Hz:
+  /// at city speed that is ~3 m per step, and with the camera moving in the
+  /// same step the bus stays put on screen while the map scrolls.
+  static final _pushInterval = Duration(
+    milliseconds: defaultTargetPlatform == TargetPlatform.android ? 250 : 100,
+  );
+
+  /// Changes smaller than this are invisible: not worth a native update.
+  static const _minPushMetres = .3;
+  static const _minPushDegrees = 1.0;
+
+  /// Bumped on each bus step: rebuilds the GoogleMap widget alone.
+  final ValueNotifier<int> _busStep = ValueNotifier(0);
+
+  /// Where the bus marker is on the native map right now.
+  LatLng? _shownBus;
+  double _shownHeading = 0;
+
+  static const _minGlide = Duration(milliseconds: 400);
+  static const _maxGlide = Duration(seconds: 6);
+
+  /// The bus turns to its new heading this fast, whatever the glide length.
+  static const _turnTime = Duration(milliseconds: 600);
 
   LatLng? _from;
   LatLng? _to;
   double _fromHeading = 0;
   double _toHeading = 0;
+  DateTime? _lastFixAt;
+  double _zoom = 14;
   bool _follow = true;
   bool _initialFitDone = false;
+  bool _mapReady = false;
+
+  /// The camera is flying in to the bus: per-frame follow waits for it.
+  bool _flying = false;
+
+  /// The whole route stays in view this long before the camera flies in
+  /// to the bus, so the driver sees where the trip goes.
+  DateTime? _overviewUntil;
+  static const _overviewHold = Duration(milliseconds: 2500);
+
+  /// Street-level zoom while following the bus.
+  static const _followZoom = 16.5;
+  bool _reduceMotion = false;
 
   BitmapDescriptor? _busIcon;
   final Map<int, BitmapDescriptor> _stopIcons = {};
 
+  // Route lines can hold thousands of points: build them only when the
+  // route or progress changes, not on every animation frame.
+  Set<Polyline>? _polylineCache;
+  DateTime _polylinesBuiltAt = DateTime.fromMillisecondsSinceEpoch(0);
+  static const _polylineRefresh = Duration(seconds: 3);
+  ColorScheme? _polylineScheme;
+  Set<Marker>? _stopMarkerCache;
+
   @override
   void initState() {
     super.initState();
-    _to = _vm.bus;
-    _toHeading = _vm.heading;
+    _to = _shownBus = _vm.bus;
+    _toHeading = _shownHeading = _vm.heading;
     _vm.addListener(_onViewModel);
     _vm.loadRoute();
   }
@@ -68,20 +145,30 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _reduceMotion = Motion.reduce(context);
+    _tickersEnabled = TickerMode.valuesOf(context).enabled;
     _loadIcons(MediaQuery.devicePixelRatioOf(context));
   }
 
   Future<void> _loadIcons(double dpr) async {
     final bus = await MapMarkerIcons.bus(pixelRatio: dpr);
     final stops = _vm.stops;
+    final icons = <int, BitmapDescriptor>{};
     for (var i = 0; i < stops.length; i++) {
-      _stopIcons[i] = await MapMarkerIcons.stop(
+      icons[i] = await MapMarkerIcons.stop(
         number: i + 1,
         color: _stopColor(i, stops.length),
         pixelRatio: dpr,
       );
     }
-    if (mounted) setState(() => _busIcon = bus);
+    if (!mounted) return;
+    setState(() {
+      _busIcon = bus;
+      _stopIcons
+        ..clear()
+        ..addAll(icons);
+      _stopMarkerCache = null;
+    });
   }
 
   static Color _stopColor(int i, int count) => i == 0
@@ -90,26 +177,107 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
       ? AppColors.danger
       : AppColors.primary;
 
+  void _onGlideTick() {
+    if (mounted) _pushBus();
+  }
+
+  /// Sends the bus position (and the follow camera, in the same step so the
+  /// bus stays put on screen) to the native map, if it visibly changed.
+  void _pushBus() {
+    final bus = _currentBus;
+    if (bus == null || !_visible) return;
+    final heading = _currentHeading;
+    final shown = _shownBus;
+    final turn = ((heading - _shownHeading + 540) % 360 - 180).abs();
+    if (shown != null &&
+        TripMapViewModel.metresBetween(shown, bus) < _minPushMetres &&
+        turn < _minPushDegrees) {
+      return;
+    }
+    _shownBus = bus;
+    _shownHeading = heading;
+    _busStep.value++;
+    if (_follow && !_flying && !_holdingOverview) {
+      _camera((c) => c.moveCamera(CameraUpdate.newLatLng(bus)));
+    }
+  }
+
+  bool get _holdingOverview {
+    final until = _overviewUntil;
+    return until != null && DateTime.now().isBefore(until);
+  }
+
+  /// Brings the camera to the bus: a short flight when it is far away or
+  /// zoomed out, then per-frame follow takes over.
+  Future<void> _followCamera(LatLng target) async {
+    if (_controller == null || _holdingOverview) return;
+    final zoomedOut = _zoom < _followZoom - 1;
+    if (!zoomedOut && _glide.isAnimating) return; // ticks handle it
+    _flying = true;
+    await _camera(
+      (c) => c.animateCamera(
+        CameraUpdate.newLatLngZoom(target, zoomedOut ? _followZoom : _zoom),
+        duration: _reduceMotion ? Duration.zero : 900.ms,
+      ),
+    );
+    _flying = false;
+  }
+
   void _onViewModel() {
     final next = _vm.bus;
-    if (next != null && next != _to) {
-      _from = _currentBus ?? next;
-      _fromHeading = _currentHeading;
-      _to = next;
-      _toHeading = _vm.heading;
-      _glide.forward(from: 0).whenComplete(() {
-        if (_follow) _animateTo(next);
-      });
+    if (next != null && next != _to) _moveBusTo(next, _vm.heading);
+    // Route lines hold thousands of points and are re-sent whole to the
+    // native map: refresh them when the bus settles, or at most every few
+    // seconds while it keeps rolling (back-to-back glides never settle).
+    final now = DateTime.now();
+    if (!_glide.isAnimating ||
+        now.difference(_polylinesBuiltAt) > _polylineRefresh) {
+      _polylineCache = null;
     }
     if (!_initialFitDone && _vm.route != null) _fitOverview();
     setState(() {});
+  }
+
+  void _moveBusTo(LatLng next, double heading) {
+    final now = DateTime.now();
+    final sinceLastFix = _lastFixAt == null
+        ? null
+        : now.difference(_lastFixAt!);
+    _lastFixAt = now;
+
+    final current = _currentBus;
+    _from = current ?? next;
+    _fromHeading = _currentHeading;
+    _to = next;
+    _toHeading = heading;
+
+    final jump =
+        current == null ||
+        sinceLastFix == null ||
+        _reduceMotion ||
+        TripMapViewModel.metresBetween(current, next) > _teleportMetres;
+    if (jump) {
+      _glide.stop();
+      _pushBus();
+      if (_follow) _followCamera(next);
+      return;
+    }
+    final duration = Duration(
+      milliseconds: sinceLastFix.inMilliseconds.clamp(
+        _minGlide.inMilliseconds,
+        _maxGlide.inMilliseconds,
+      ),
+    );
+    _glide.start(duration);
+    if (_follow) _followCamera(next);
   }
 
   LatLng? get _currentBus {
     final from = _from, to = _to;
     if (to == null) return null;
     if (from == null || !_glide.isAnimating) return to;
-    final t = Curves.easeInOut.transform(_glide.value);
+    // Linear: consecutive glides join at a steady speed, no pulsing.
+    final t = _glide.value;
     return LatLng(
       from.latitude + (to.latitude - from.latitude) * t,
       from.longitude + (to.longitude - from.longitude) * t,
@@ -118,45 +286,86 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
 
   double get _currentHeading {
     if (!_glide.isAnimating) return _toHeading;
-    // Rotate the short way round.
+    // Rotate the short way round, and finish turning early in the glide.
     final delta = (_toHeading - _fromHeading + 540) % 360 - 180;
-    final t = Curves.easeInOut.transform(_glide.value);
+    final glideMs = _glide.duration.inMilliseconds;
+    final turn = (_glide.value * glideMs / _turnTime.inMilliseconds).clamp(
+      0.0,
+      1.0,
+    );
+    final t = Curves.easeOutCubic.transform(turn);
     return (_fromHeading + delta * t + 360) % 360;
   }
 
-  Future<void> _animateTo(LatLng target) async {
+  /// Runs a camera call, ignoring it once the map is gone: the controller
+  /// throws if used after its map widget is disposed (e.g. full-screen
+  /// map closed mid-animation).
+  Future<void> _camera(
+    Future<void> Function(GoogleMapController controller) action,
+  ) async {
     final controller = _controller;
-    if (controller == null) return;
-    final zoom = await controller.getZoomLevel();
-    await controller.animateCamera(
-      CameraUpdate.newLatLngZoom(target, zoom < 14 ? 16 : zoom),
-    );
+    if (controller == null || !mounted) return;
+    try {
+      await action(controller);
+    } on StateError {
+      // Map disposed while the call was in flight.
+    } on PlatformException catch (e) {
+      debugPrint('Map camera call failed: $e');
+    }
   }
 
   Future<void> _fitOverview() async {
-    final controller = _controller;
     final points = _vm.overviewPoints;
-    if (controller == null || points.isEmpty) return;
+    if (_controller == null || points.isEmpty) return;
     _initialFitDone = true;
+    if (_follow) {
+      _overviewUntil = DateTime.now().add(_overviewHold);
+      // After the hold, fly in to the bus even if no new fix arrives
+      // (a bus waiting at its first stop).
+      Future<void>.delayed(_overviewHold + 50.ms, () {
+        final bus = _currentBus;
+        if (mounted && _follow && bus != null) _followCamera(bus);
+      });
+    }
     if (points.length == 1) {
-      await controller.animateCamera(
-        CameraUpdate.newLatLngZoom(points.first, 15),
+      await _camera(
+        (c) => c.animateCamera(CameraUpdate.newLatLngZoom(points.first, 15)),
       );
       return;
     }
-    await controller.animateCamera(
-      CameraUpdate.newLatLngBounds(_bounds(points), 48),
+    await _camera(
+      (c) => c.animateCamera(CameraUpdate.newLatLngBounds(_bounds(points), 48)),
     );
   }
 
   Future<void> _recenter() async {
     setState(() => _follow = true);
-    final bus = _vm.bus;
+    _overviewUntil = null;
+    final bus = _currentBus ?? _vm.bus;
     if (bus != null) {
-      await _controller?.animateCamera(CameraUpdate.newLatLngZoom(bus, 16.5));
+      _flying = true;
+      await _camera(
+        (c) => c.animateCamera(CameraUpdate.newLatLngZoom(bus, _followZoom)),
+      );
+      _flying = false;
     } else {
       await _fitOverview();
     }
+  }
+
+  void _onMapCreated(GoogleMapController controller) {
+    _controller = controller;
+    if (_vm.route != null || _vm.stops.length < 2) {
+      _fitOverview();
+    } else if (_follow && _currentBus != null) {
+      // GPS arrived before the map: centre on the bus now.
+      _followCamera(_currentBus!);
+    }
+    // Give the first tiles a moment before the cover fades away, so the
+    // driver never sees an empty grey map.
+    Future<void>.delayed(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _mapReady = true);
+    });
   }
 
   static LatLngBounds _bounds(List<LatLng> points) {
@@ -177,12 +386,22 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _vm.removeListener(_onViewModel);
-    _glide.dispose();
+    _busStep.dispose();
+    _glide.stop();
     _controller?.dispose();
+    _controller = null;
     super.dispose();
   }
 
   Set<Polyline> _polylines(ColorScheme scheme) {
+    final cached = _polylineCache;
+    if (cached != null && identical(_polylineScheme, scheme)) return cached;
+    _polylineScheme = scheme;
+    _polylinesBuiltAt = DateTime.now();
+    return _polylineCache = _buildPolylines(scheme);
+  }
+
+  Set<Polyline> _buildPolylines(ColorScheme scheme) {
     final remaining = _vm.remaining;
     final travelled = _vm.travelled;
     final dashed = !(_vm.route?.snappedToRoads ?? false);
@@ -226,10 +445,11 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
     };
   }
 
-  Set<Marker> _markers() {
+  Set<Marker> _stopMarkers() {
+    final cached = _stopMarkerCache;
+    if (cached != null) return cached;
     final stops = _vm.stops;
-    final bus = _currentBus;
-    return {
+    return _stopMarkerCache = {
       for (var i = 0; i < stops.length; i++)
         Marker(
           markerId: MarkerId('stop-${stops[i].id}-$i'),
@@ -239,6 +459,15 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
           infoWindow: InfoWindow(title: '${i + 1}. ${stops[i].name}'),
           zIndexInt: 3,
         ),
+    };
+  }
+
+  Set<Marker> _markers() {
+    // The last pushed position, not the live one: rebuilds for any other
+    // reason must not send the native map an extra marker update.
+    final bus = _shownBus;
+    return {
+      ..._stopMarkers(),
       if (bus != null && _busIcon != null)
         Marker(
           markerId: const MarkerId('bus'),
@@ -246,7 +475,7 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
           icon: _busIcon!,
           anchor: const Offset(.5, .5),
           flat: true,
-          rotation: _currentHeading,
+          rotation: _shownHeading,
           zIndexInt: 10,
         ),
     };
@@ -257,6 +486,7 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
     final vm = context.watch<TripMapViewModel>();
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final initial =
         vm.bus ??
@@ -271,36 +501,67 @@ class _TripMapState extends State<TripMap> with SingleTickerProviderStateMixin {
           onPointerDown: (_) {
             if (_follow) setState(() => _follow = false);
           },
-          child: GoogleMap(
-            initialCameraPosition: CameraPosition(target: initial, zoom: 14),
-            style: isDark ? MapStyles.dark : MapStyles.light,
-            padding: EdgeInsets.only(bottom: widget.bottomPadding),
-            onMapCreated: (c) {
-              _controller = c;
-              if (vm.route != null || vm.stops.length < 2) _fitOverview();
-            },
-            polylines: _polylines(theme.colorScheme),
-            markers: _markers(),
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            mapToolbarEnabled: false,
-            compassEnabled: false,
-            buildingsEnabled: true,
-            // Let the map pan inside the scrolling trip screen.
-            gestureRecognizers: {
-              const Factory<OneSequenceGestureRecognizer>(
-                EagerGestureRecognizer.new,
-              ),
-            },
+          // Only the map listens to bus steps: the buttons and overlays
+          // around it do not rebuild several times a second.
+          child: ValueListenableBuilder<int>(
+            valueListenable: _busStep,
+            builder: (context, _, _) => GoogleMap(
+              initialCameraPosition: CameraPosition(target: initial, zoom: 14),
+              style: isDark ? MapStyles.dark : MapStyles.light,
+              padding: EdgeInsets.only(bottom: widget.bottomPadding),
+              onMapCreated: _onMapCreated,
+              onCameraMove: (position) => _zoom = position.zoom,
+              polylines: _polylines(scheme),
+              markers: _markers(),
+              myLocationButtonEnabled: false,
+              zoomControlsEnabled: false,
+              mapToolbarEnabled: false,
+              compassEnabled: false,
+              buildingsEnabled: true,
+              // Let the map pan inside the scrolling trip screen.
+              gestureRecognizers: {
+                const Factory<OneSequenceGestureRecognizer>(
+                  EagerGestureRecognizer.new,
+                ),
+              },
+            ),
           ),
         ),
-        if (vm.routeLoading)
-          const Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: LinearProgressIndicator(minHeight: 3),
+        // Covers the platform view's grey first frames, then fades away.
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: _mapReady,
+            child: AnimatedOpacity(
+              opacity: _mapReady ? 0 : 1,
+              duration: _reduceMotion ? Duration.zero : 450.ms,
+              curve: Curves.easeOut,
+              child: ColoredBox(
+                color: scheme.surfaceContainer,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: widget.bottomPadding),
+                  child: Center(
+                    child: Icon(
+                      Icons.map_outlined,
+                      size: 40,
+                      color: scheme.onSurfaceVariant.withValues(alpha: .5),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: AnimatedSwitcher(
+            duration: Motion.medium,
+            child: vm.routeLoading
+                ? const LinearProgressIndicator(minHeight: 3)
+                : const SizedBox(height: 3),
+          ),
+        ),
         PositionedDirectional(
           end: Gaps.md,
           top: widget.controlsTop,
@@ -383,5 +644,47 @@ class _MapButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// A glide from 0 to 1 over [duration], stepped every [step] by a timer.
+class _Glide {
+  _Glide({required this.step, required this.onTick, required this.onDone});
+
+  final Duration step;
+  final VoidCallback onTick;
+  final VoidCallback onDone;
+
+  final Stopwatch _clock = Stopwatch();
+  Timer? _timer;
+  Duration duration = Duration.zero;
+
+  bool get isAnimating => _timer != null;
+
+  double get value {
+    if (!isAnimating || duration == Duration.zero) return 1;
+    return (_clock.elapsedMicroseconds / duration.inMicroseconds).clamp(0, 1);
+  }
+
+  void start(Duration length) {
+    stop();
+    duration = length;
+    _clock
+      ..reset()
+      ..start();
+    _timer = Timer.periodic(step, (_) {
+      if (_clock.elapsed >= duration) {
+        stop();
+        onDone();
+      } else {
+        onTick();
+      }
+    });
+  }
+
+  void stop() {
+    _timer?.cancel();
+    _timer = null;
+    _clock.stop();
   }
 }

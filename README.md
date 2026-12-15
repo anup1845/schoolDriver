@@ -15,8 +15,8 @@ end trip with unmarked-students check · phone-clock warning · English + Arabic
 
 ```bash
 flutter pub get
-flutter run                                   # dev server: http://demoschool.192.168.7.20.nip.io:8000
-flutter run --dart-define=BASE_URL=https://demoschool.example.com
+flutter run                                   # live server: https://development2.radarschool.com
+flutter run --dart-define=BASE_URL=http://demoschool.<lan-ip>.nip.io:8000   # local Laravel
 flutter test                                  # unit + widget tests
 ```
 
@@ -109,7 +109,7 @@ Section numbers refer to *Driver App: Transport & Live Tracking API*.
 
 | Guide | Where |
 |---|---|
-| §2 envelope, `status:false` on HTTP 200 | `ApiClient.parseResponse` → `BusinessException` (server `message` shown as sent) |
+| §2 envelope, `status:false` on HTTP 200 **or 4xx** | `ApiClient.parseResponse` → `BusinessException` (server `message` shown as sent). The live server answers refusals with HTTP 400 (e.g. `Invalid Credentials`) and validation with 400 + field errors in `data`; both are mapped (`ValidationException` for field errors). |
 | §2 401 → login · 403 → "Access denied", log out | `ApiClient` → `SessionManager.onUnauthorized` / `onForbidden` → login banner via `SignOutReason` |
 | §2 times as ISO 8601 with offset | `DateTimeUtils.toIsoWithOffset` |
 | §3 login (`keep_logged_in`), `POST /api/logout` | `AuthRepository.login` / `logout` (logout is best effort; local session always cleared) |
@@ -143,9 +143,9 @@ guardian "Reached School Safely" while the bus is still on the road.
    SHA-1, iOS bundle ID) before release.
 4. **Fonts**: Inter and Noto Kufi Arabic ship in `assets/fonts` (OFL, licences
    alongside), so the app needs no network for fonts.
-5. **HTTPS**: the dev server uses plain http, which is allowed only in
-   debug/profile builds on Android and for `nip.io` on iOS. Production
-   servers must use https.
+5. **HTTPS**: the default server (`development2.radarschool.com`) is https.
+   A local Laravel server over plain http works only in debug/profile builds
+   on Android and for `nip.io` on iOS. Production servers must use https.
 6. **Play Store**: background location needs the "location in background"
    declaration and a video in the Play Console.
 7. **iOS**: in Xcode, enable *Signing & Capabilities → Background Modes →

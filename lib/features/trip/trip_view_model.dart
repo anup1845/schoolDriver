@@ -80,6 +80,11 @@ class TripViewModel extends BaseViewModel {
   String _query = '';
   StudentFilter _filter = StudentFilter.all;
   final Set<int> _markingStudents = {};
+
+  /// Students marked since the newest [load] started: its snapshot predates
+  /// their mark, so the local state wins.
+  final Set<int> _markedSinceLoad = {};
+  int _loadGeneration = 0;
   final Map<int, StudentAction> _markingStops = {};
   StudentAction? _markingEveryone;
   bool _ending = false;
@@ -192,18 +197,24 @@ class TripViewModel extends BaseViewModel {
   }
 
   Future<void> load() async {
+    final generation = ++_loadGeneration;
+    _markedSinceLoad.clear();
     setBusy(true);
     final result = await _studentsRepo.getRouteStudents(
       scheduleId: session.scheduleId,
       type: type,
     );
+    // A newer load (resume + Retry) supersedes this one.
+    if (generation != _loadGeneration) return;
     setBusy(false);
     switch (result) {
       case Success(:final data):
-        // A reload must not undo a mark that is still being sent.
+        // A reload must not undo a mark that is still being sent, or one
+        // that was sent after this snapshot was taken.
+        final keep = {..._markingStudents, ..._markedSinceLoad};
         final inFlight = {
           for (final s in _students)
-            if (_markingStudents.contains(s.studentId)) s.studentId: s,
+            if (keep.contains(s.studentId)) s.studentId: s,
         };
         _students = [for (final s in data) inFlight[s.studentId] ?? s];
         _loaded = true;
@@ -318,6 +329,7 @@ class TripViewModel extends BaseViewModel {
     ]);
 
     _markingStudents.removeAll(previous.keys);
+    _markedSinceLoad.addAll(previous.keys);
     AppException? firstError;
     final failed = <int>{};
     for (final (list, result) in results) {

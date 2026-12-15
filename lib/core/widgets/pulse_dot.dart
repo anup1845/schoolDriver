@@ -7,11 +7,19 @@ class PulseDot extends StatefulWidget {
     required this.color,
     this.size = 10,
     this.animate = true,
+    this.beat,
   });
 
   final Color color;
   final double size;
   final bool animate;
+
+  /// When set, the dot pulses once each time this value changes instead of
+  /// repeating forever. Use it on screens that stay open for long (the trip
+  /// screen): a forever animation redraws the screen 60 times a second for
+  /// as long as it is shown, which over a native map view keeps the GPU
+  /// busy until Android reports the app as not responding.
+  final Object? beat;
 
   @override
   State<PulseDot> createState() => _PulseDotState();
@@ -24,15 +32,28 @@ class _PulseDotState extends State<PulseDot>
     duration: const Duration(milliseconds: 1400),
   );
 
+  bool get _beating => widget.beat != null;
+
   @override
   void initState() {
     super.initState();
-    if (widget.animate) _controller.repeat();
+    if (_beating) {
+      _controller.value = 1; // halo hidden until the first beat
+    } else if (widget.animate) {
+      _controller.repeat();
+    }
   }
 
   @override
   void didUpdateWidget(PulseDot old) {
     super.didUpdateWidget(old);
+    if (_beating) {
+      if (_controller.isAnimating && old.beat == null) _controller.stop();
+      if (widget.animate && widget.beat != old.beat) {
+        _controller.forward(from: 0);
+      }
+      return;
+    }
     if (widget.animate && !_controller.isAnimating) {
       _controller.repeat();
     } else if (!widget.animate && _controller.isAnimating) {

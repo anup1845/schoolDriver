@@ -127,10 +127,22 @@ class ApiClient {
         _onUnauthorized();
         throw UnauthorizedException(message);
       case 403:
-        _onForbidden?.call();
+        // Only the backend's own JSON refusal means "not a driver". A proxy
+        // or WAF block page (Cloudflare answers 403 with HTML) must not sign
+        // the driver out mid-trip.
+        if (json != null) _onForbidden?.call();
         throw ForbiddenException(message);
       case 422:
         throw ValidationException(message, errors: _parseErrors(json));
+    }
+    // The live server answers refusals with HTTP 400 and the normal envelope:
+    //   {"status":false,"message":"Invalid Credentials","data":[]}
+    //   {"status":false,"message":"Validation Error","data":{"email":["..."]}}
+    // A 4xx carrying `status:false` is a readable refusal, not a server fault.
+    if (statusCode >= 400 && statusCode < 500 && _isRefusal(json)) {
+      final errors = _parseErrors(json);
+      if (errors.isNotEmpty) throw ValidationException(message, errors: errors);
+      throw BusinessException(message ?? 'Request failed');
     }
     if (statusCode < 200 || statusCode >= 300) {
       throw ServerException(statusCode: statusCode, message: message);
@@ -144,9 +156,19 @@ class ApiClient {
     return ApiEnvelope(message: message ?? '', data: json['data']);
   }
 
+  static bool _isRefusal(Map<String, dynamic>? json) {
+    if (json == null || !json.containsKey('status')) return false;
+    final status = json['status'];
+    return status == false || status == 0 || status == 'false';
+  }
+
+  /// Field errors from Laravel's `errors` (422) or, on this backend's 400
+  /// "Validation Error", from `data`. Only `{field: [messages]}` maps count,
+  /// so an ordinary `data` object is never mistaken for errors.
   static Map<String, List<String>> _parseErrors(Map<String, dynamic>? json) {
-    final raw = json?['errors'];
-    if (raw is! Map) return const {};
+    final raw = json?['errors'] is Map ? json!['errors'] : json?['data'];
+    if (raw is! Map || raw.isEmpty) return const {};
+    if (!raw.values.every((v) => v is List || v is String)) return const {};
     return {
       for (final entry in raw.entries)
         entry.key.toString(): entry.value is List

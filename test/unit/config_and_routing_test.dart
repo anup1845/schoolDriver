@@ -8,10 +8,8 @@ void main() {
   group('AppConfig.normalizeBaseUrl', () {
     test('removes trailing slashes and /api', () {
       expect(
-        AppConfig.normalizeBaseUrl(
-          'http://demoschool.192.168.7.20.nip.io:8000/',
-        ),
-        'http://demoschool.192.168.7.20.nip.io:8000',
+        AppConfig.normalizeBaseUrl('https://development2.radarschool.com/'),
+        'https://development2.radarschool.com',
       );
       expect(
         AppConfig.normalizeBaseUrl(' https://school.com/api/ '),

@@ -56,6 +56,26 @@ void main() {
       );
     });
 
+    test('only a JSON 403 from the backend signs the driver out', () {
+      var forbidden = 0;
+      final c = ApiClient(
+        tokenProvider: () => 'token',
+        onUnauthorized: () {},
+        onForbidden: () => forbidden++,
+      );
+      // Cloudflare / WAF block page: HTML, not the backend.
+      expect(
+        () => c.parseResponse(403, '<html>Attention Required!</html>'),
+        throwsA(isA<ForbiddenException>()),
+      );
+      expect(forbidden, 0);
+      expect(
+        () => c.parseResponse(403, {'message': 'Access Denied'}),
+        throwsA(isA<ForbiddenException>()),
+      );
+      expect(forbidden, 1);
+    });
+
     test('422 carries field errors', () {
       try {
         client.parseResponse(422, {
@@ -70,6 +90,71 @@ void main() {
       } on ValidationException catch (e) {
         expect(e.firstError, 'The latitude must be between -90 and 90.');
       }
+    });
+
+    // Bodies below are what development2.radarschool.com actually returns.
+    test('400 with status false is a BusinessException (wrong password)', () {
+      expect(
+        () => client.parseResponse(400, {
+          'status': false,
+          'message': 'Invalid Credentials',
+          'data': <Object?>[],
+        }),
+        throwsA(
+          isA<BusinessException>().having(
+            (e) => e.message,
+            'message',
+            'Invalid Credentials',
+          ),
+        ),
+      );
+      expect(unauthorizedCalls, 0);
+    });
+
+    test('400 "Validation Error" reads field errors from data', () {
+      try {
+        client.parseResponse(400, {
+          'status': false,
+          'message': 'Validation Error',
+          'data': {
+            'email': ['The email field is required.'],
+            'password': ['The password field is required.'],
+          },
+        });
+        fail('should throw');
+      } on ValidationException catch (e) {
+        expect(e.firstError, 'The email field is required.');
+        expect(e.errors.keys, containsAll(['email', 'password']));
+      }
+    });
+
+    test('400 refusal with an ordinary data object stays a business error', () {
+      expect(
+        () => client.parseResponse(400, {
+          'status': false,
+          'message': 'No running trip found',
+          'data': {'trip_id': 755},
+        }),
+        throwsA(isA<BusinessException>()),
+      );
+    });
+
+    test('4xx without the envelope is still a ServerException', () {
+      expect(
+        () => client.parseResponse(405, {'message': 'Method not allowed'}),
+        throwsA(isA<ServerException>()),
+      );
+      expect(
+        () => client.parseResponse(429, {'message': 'Too Many Attempts.'}),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('5xx with status false stays a ServerException (retryable)', () {
+      expect(
+        () => client.parseResponse(500, {'status': false, 'message': 'Oops'}),
+        throwsA(isA<ServerException>()),
+      );
     });
 
     test('5xx is a ServerException', () {

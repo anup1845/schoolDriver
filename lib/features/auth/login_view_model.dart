@@ -71,13 +71,15 @@ class LoginViewModel extends BaseViewModel {
     setBusy(true);
     // TODO(push): pass the FCM token here once Firebase is configured.
     final result = await _auth.login(login: login, password: password);
-    setBusy(false);
     switch (result) {
       case Success(:final data):
+        // Stay busy until the router leaves: no second submit, and the
+        // button does not flash back to "Sign in" on the way out.
         await _prefs.setLastLogin(login.trim());
         _session.signedIn(data);
         return true;
       case Failure(:final error):
+        setBusy(false);
         setError(error);
         if (error is NetworkException) {
           _serverReachable = false;

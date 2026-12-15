@@ -117,13 +117,16 @@ class TripTrackingService extends ChangeNotifier {
       while (!_queue.isEmpty && _session?.tripId == tripId) {
         final batch = _queue.peek(AppConstants.maxLocationBatch);
         final result = await _repository.sendLocations(tripId, batch);
+        // The trip was stopped or replaced while this batch was in flight
+        // (e.g. ended by the driver): its queue and state are no longer ours.
+        if (_session?.tripId != tripId) return;
         switch (result) {
           case Success():
             _queue.removeFirst(batch.length);
             _lastSyncAt = _clock();
             _setState(TrackingState.live);
           case Failure(:final error):
-            await _handleSendError(error, batch.length);
+            await _handleSendError(error, batch.length, tripId);
             return;
         }
       }
@@ -133,14 +136,34 @@ class TripTrackingService extends ChangeNotifier {
     }
   }
 
-  Future<void> _handleSendError(AppException error, int batchSize) async {
+  Future<void> _handleSendError(
+    AppException error,
+    int batchSize,
+    int tripId,
+  ) async {
     switch (error) {
       case BusinessException():
-        // "No running trip found": the trip ended elsewhere. Stop sending.
-        await _cancelStreams();
-        _queue.clear();
-        _session = null;
-        _setState(TrackingState.endedByServer);
+        // Usually "No running trip found", but the server sends other
+        // refusals the same way (HTTP 400, status:false). Ask before
+        // stopping GPS for the rest of the trip.
+        final active = await _repository.getActiveTrip();
+        if (_session?.tripId != tripId) return;
+        switch (active) {
+          case Success(:final data) when data?.tripId == tripId:
+            // Still running: only this batch was refused. Drop it so it
+            // does not block the queue.
+            debugPrint('Dropping $batchSize refused GPS points: $error');
+            _queue.removeFirst(batchSize);
+          case Success():
+            // The trip ended elsewhere. Stop sending.
+            await _cancelStreams();
+            _queue.clear();
+            _session = null;
+            _setState(TrackingState.endedByServer);
+          case Failure():
+            // Could not confirm: keep the points and retry next tick.
+            _setState(TrackingState.offline);
+        }
       case ValidationException():
         // A malformed batch would block the queue forever: drop it.
         debugPrint('Dropping $batchSize invalid GPS points: ${error.errors}');

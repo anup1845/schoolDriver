@@ -25,7 +25,44 @@ class _FixedRoute implements DirectionsRepository {
       RoadRoute(points: outAndBack, snappedToRoads: true);
 }
 
+class _CountingRoute implements DirectionsRepository {
+  int calls = 0;
+
+  @override
+  Future<RoadRoute> roadRoute(List<LatLng> stops) async {
+    calls++;
+    return RoadRoute(points: outAndBack, snappedToRoads: true);
+  }
+}
+
 void main() {
+  test(
+    'the route is requested once, even when two maps share the vm',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final tracking = TripTrackingService(
+        repository: FakeTripRepository(),
+        queue: LocationQueue(await AppPreferences.create()),
+        source: FakeLocationSource(),
+      );
+      final directions = _CountingRoute();
+      final vm = TripMapViewModel(
+        stops: const [
+          Stoppage(id: 1, name: 'A', latitude: 23.78, longitude: 90.40),
+          Stoppage(id: 2, name: 'B', latitude: 23.78, longitude: 90.41),
+        ],
+        directions: directions,
+        tracking: tracking,
+      );
+      // Inline map and full-screen map both ask, the second one mid-flight.
+      await Future.wait([vm.loadRoute(), vm.loadRoute()]);
+      await vm.loadRoute();
+      expect(directions.calls, 1);
+      expect(vm.route, isNotNull);
+      vm.dispose();
+    },
+  );
+
   test('progress only moves forward on a route that doubles back', () async {
     SharedPreferences.setMockInitialValues({});
     final source = FakeLocationSource();
@@ -65,6 +102,41 @@ void main() {
     await driveTo(outAndBack[18]);
     expect(vm.progressIndex, 18);
     expect(vm.remaining.length, outAndBack.length - 18);
+
+    await tracking.stop();
+    vm.dispose();
+  });
+
+  test('a parked bus ignores GPS drift within the fix accuracy', () async {
+    SharedPreferences.setMockInitialValues({});
+    final source = FakeLocationSource();
+    final tracking = TripTrackingService(
+      repository: FakeTripRepository(),
+      queue: LocationQueue(await AppPreferences.create()),
+      source: source,
+    );
+    await tracking.start(
+      const TripSession(tripId: 1, scheduleId: 1, type: TripType.pickup),
+      notification: const TrackingNotification(title: 't', text: 't'),
+    );
+    final vm = TripMapViewModel(
+      stops: const [],
+      directions: _FixedRoute(),
+      tracking: tracking,
+    );
+    Future<void> fix(double lat, {required double speed}) async {
+      source.controller.add(
+        fakePosition(lat: lat, lng: 90.40, speed: speed, accuracy: 40),
+      );
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    await fix(23.78, speed: 0);
+    final parked = vm.bus;
+    await fix(23.78 + .0002, speed: 0); // ~22 m of drift, accuracy 40 m
+    expect(vm.bus, parked, reason: 'drift while parked is ignored');
+    await fix(23.78 + .0002, speed: 6); // really moving
+    expect(vm.bus, isNot(parked));
 
     await tracking.stop();
     vm.dispose();

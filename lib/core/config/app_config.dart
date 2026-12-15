@@ -7,10 +7,11 @@ import 'secrets.dart';
 /// 2. At build time: `flutter run --dart-define=BASE_URL=https://school.com`,
 /// 3. [defaultBaseUrl].
 abstract final class AppConfig {
-  /// Development backend. `nip.io` resolves `demoschool.192.168.7.20.nip.io`
-  /// to 192.168.7.20, so it works on emulators and on phones on the same Wi-Fi.
-  static const String defaultBaseUrl =
-      'http://demoschool.192.168.7.20.nip.io:8000';
+  /// Live development backend (HTTPS, behind Cloudflare).
+  ///
+  /// For a local Laravel server use the in-app server sheet or
+  /// `--dart-define=BASE_URL=http://demoschool.<lan-ip>.nip.io:8000`.
+  static const String defaultBaseUrl = 'https://development2.radarschool.com';
 
   static const String _baseUrlOverride = String.fromEnvironment('BASE_URL');
 

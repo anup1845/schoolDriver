@@ -62,8 +62,13 @@ class TripMapViewModel extends BaseViewModel {
   /// Everything the camera should show at first.
   List<LatLng> get overviewPoints => [...(_route?.points ?? stopPoints), ?_bus];
 
+  bool _routeRequested = false;
+
+  /// Loads the road route once; later calls (e.g. from the full-screen map,
+  /// which shares this view model) are no-ops.
   Future<void> loadRoute() async {
-    if (stops.length < 2) return;
+    if (stops.length < 2 || _routeRequested) return;
+    _routeRequested = true;
     _route = await _directions.roadRoute(stopPoints);
     _updateProgress();
     notify();
@@ -74,12 +79,21 @@ class TripMapViewModel extends BaseViewModel {
     if (p == null) return;
     final next = LatLng(p.latitude, p.longitude);
     if (next == _bus) return;
+    // A parked bus still gets fixes that wander by about the GPS accuracy
+    // (often 10-40 m indoors or between buildings). Ignore that drift so
+    // the marker does not creep, spin and drag the camera around at a stop.
+    if (_bus != null && p.speed < 1) {
+      final drift = p.accuracy.isFinite && p.accuracy > 0
+          ? p.accuracy.clamp(5.0, 30.0)
+          : 5.0;
+      if (metresBetween(_bus!, next) < drift) return;
+    }
     // Heading is only meaningful while moving (> ~3.6 km/h).
     if (p.speed > 1 && p.heading >= 0) {
       _heading = p.heading;
     } else if (_bus != null) {
       final b = _bearing(_bus!, next);
-      if (_metres(_bus!, next) > 5) _heading = b;
+      if (metresBetween(_bus!, next) > 5) _heading = b;
     }
     _bus = next;
     _updateProgress();
@@ -103,7 +117,7 @@ class TripMapViewModel extends BaseViewModel {
     var best = -1;
     var bestDistance = double.infinity;
     for (var i = from; i < to; i++) {
-      final d = _metres(r.points[i], b);
+      final d = metresBetween(r.points[i], b);
       if (d < bestDistance) {
         bestDistance = d;
         best = i;
@@ -121,7 +135,9 @@ class TripMapViewModel extends BaseViewModel {
   @visibleForTesting
   int get progressIndex => _progressIndex;
 
-  static double _metres(LatLng a, LatLng b) {
+  /// Approximate ground distance in metres (equirectangular; fine at city
+  /// scale).
+  static double metresBetween(LatLng a, LatLng b) {
     const r = 6371000.0;
     final dLat = _rad(b.latitude - a.latitude);
     final dLng =

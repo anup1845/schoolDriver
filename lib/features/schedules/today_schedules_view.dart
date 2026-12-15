@@ -67,7 +67,24 @@ class _TodayBodyState extends State<_TodayBody> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _onTripPressed(DutySchedule schedule, TripType type) async {
+  /// True while a trip is being opened: a second tap (during the
+  /// permission check or the push) must not open a second trip screen.
+  bool _opening = false;
+
+  Future<void> _once(Future<void> Function() action) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await action();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _onTripPressed(DutySchedule schedule, TripType type) =>
+      _once(() => _startOrResume(schedule, type));
+
+  Future<void> _startOrResume(DutySchedule schedule, TripType type) async {
     final vm = context.read<TodaySchedulesViewModel>();
     final l10n = context.l10n;
     final isResume = vm.actionFor(schedule, type) == TripAction.resume;
@@ -117,7 +134,7 @@ class _TodayBodyState extends State<_TodayBody> with WidgetsBindingObserver {
   }
 
   void _onHeroPressed(HeroState state) => switch (state) {
-    HeroRunning(:final session) => _openTrip(session),
+    HeroRunning(:final session) => _once(() => _openTrip(session)),
     HeroNext(:final schedule, :final type) => _onTripPressed(schedule, type),
     HeroDone() => null,
   };

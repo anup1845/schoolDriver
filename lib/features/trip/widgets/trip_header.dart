@@ -296,10 +296,12 @@ class GpsStatusPill extends StatelessWidget {
     final l10n = context.l10n;
     final (label, color, pulse) = switch (tracking.state) {
       TrackingState.live => (l10n.gpsLive, context.status.success, true),
+      // Static while waiting: it can last long indoors, and a forever
+      // pulse would redraw the trip screen 60 times a second.
       TrackingState.waitingForFix => (
         l10n.gpsWaiting,
         context.status.warning,
-        true,
+        false,
       ),
       TrackingState.offline => (
         l10n.gpsOffline(tracking.pendingPoints),
@@ -339,10 +341,12 @@ class GpsStatusPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // One pulse per position that reached the server.
             PulseDot(
               color: color,
               size: 8,
               animate: pulse && !Motion.reduce(context),
+              beat: tracking.lastSyncAt ?? 0,
             ),
             Flexible(
               child: Text(

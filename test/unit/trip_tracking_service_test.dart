@@ -118,6 +118,34 @@ void main() {
     expect(service.pendingPoints, 0);
   });
 
+  test(
+    'a refused batch on a trip that is still running keeps GPS on',
+    () async {
+      repo.sendResults.add(
+        const Failure(BusinessException('Validation Error')),
+      );
+      repo.activeResult = const Success(session);
+      source.next = fakePosition(at: now);
+      await service.start(session, notification: notification);
+      await settle();
+      await settle();
+
+      expect(service.isTracking, isTrue);
+      expect(service.state, isNot(TrackingState.endedByServer));
+      expect(service.pendingPoints, 0, reason: 'the refused batch is dropped');
+    },
+  );
+
+  test('a send result for a trip that was stopped is ignored', () async {
+    queue.bindTrip(session.tripId);
+    queue.add(const LocationPoint(latitude: 1, longitude: 1, recordedAt: 't'));
+    await service.start(session, notification: notification);
+    final inFlight = service.flush();
+    await service.stop();
+    await inFlight;
+    expect(service.state, TrackingState.idle);
+  });
+
   test('stop(clearQueue) discards unsent points', () async {
     repo.sendResults.add(networkFailure);
     source.next = fakePosition(at: now);

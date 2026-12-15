@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -177,15 +176,19 @@ class _TripBodyState extends State<_TripBody> with WidgetsBindingObserver {
     if (!confirmed || !mounted) return;
 
     unawaited(HapticFeedback.heavyImpact());
+    // Closing ourselves: a late "trip ended by server" must not pop too.
+    _closing = true;
     final result = await _vm.endTrip();
     if (!mounted) return;
     switch (result) {
       case Success(:final data):
-        _closing = true;
         await showTripEndedSheet(context, data);
         if (mounted) Navigator.of(context).pop();
       case Failure(:final error):
+        _closing = false;
         AppToast.show(context, error.describe(l10n), kind: ToastKind.error);
+        // The server may have ended the trip meanwhile: close as usual.
+        _onViewModelChanged();
     }
   }
 
@@ -822,46 +825,47 @@ class _EndTripBar extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final done = left == 0;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface.withValues(alpha: .82),
-            border: Border(
-              top: BorderSide(color: theme.colorScheme.outlineVariant),
-            ),
+    // Solid, no blur: the bar sits below the map, so a blur showed nothing,
+    // and on Android a BackdropFilter next to the native map view is very
+    // expensive to redraw on every frame.
+    return ColoredBox(
+      color: theme.colorScheme.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          border: Border(
+            top: BorderSide(color: theme.colorScheme.outlineVariant),
           ),
-          child: SafeArea(
-            minimum: const EdgeInsets.fromLTRB(
-              Gaps.lg,
-              Gaps.md,
-              Gaps.lg,
-              Gaps.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FilledButton.icon(
-                  onPressed: busy ? null : onPressed,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  icon: busy
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        )
-                      : Icon(done ? Icons.flag_rounded : Icons.flag_outlined),
-                  label: Text(l10n.endTrip),
+        ),
+        child: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(
+            Gaps.lg,
+            Gaps.md,
+            Gaps.lg,
+            Gaps.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                onPressed: busy ? null : onPressed,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
                 ),
-              ],
-            ),
+                icon: busy
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    : Icon(done ? Icons.flag_rounded : Icons.flag_outlined),
+                label: Text(l10n.endTrip),
+              ),
+            ],
           ),
         ),
       ),

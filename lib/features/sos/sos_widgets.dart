@@ -31,7 +31,9 @@ class SosFab extends StatelessWidget {
               ),
             ),
           )
-          .animate(onPlay: (c) => c.repeat(reverse: true))
+          // A few breaths to draw the eye, then still: a forever animation
+          // would redraw the trip screen (and its map) 60 times a second.
+          .animate(onPlay: (c) => c.repeat(reverse: true, count: 3))
           .scaleXY(end: 1.04, duration: 900.ms, curve: Curves.easeInOut);
 }
 
