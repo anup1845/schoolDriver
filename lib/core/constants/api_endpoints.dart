@@ -6,6 +6,12 @@ abstract final class ApiEndpoints {
   static const String logout = '/api/logout';
   static const String updateDeviceToken = '/api/update-device-token';
 
+  // Central school directory: absolute, so never sent to a school's server.
+  static const String _saas = '${AppConfig.directoryUrl}/api/saas';
+  static const String saasCountries = '$_saas/get-country';
+  static String saasCities(int countryId) => '$_saas/get-city/$countryId';
+  static String saasSchools(int cityId) => '$_saas/get-school/$cityId';
+
   // Driver duty
   static const String todaySchedules = '/api/driver/duty/schedules/today';
   static String scheduleStudents(int scheduleId) =>

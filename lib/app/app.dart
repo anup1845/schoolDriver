@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/config/app_config.dart';
 import '../core/router/app_router.dart';
 import '../core/services/locale_controller.dart';
 import '../core/services/theme_controller.dart';
@@ -25,7 +26,12 @@ class SchoolDriverApp extends StatefulWidget {
 
 class _SchoolDriverAppState extends State<SchoolDriverApp>
     with WidgetsBindingObserver {
-  late final GoRouter _router = buildRouter(widget.dependencies.session);
+  late final GoRouter _router = buildRouter(
+    widget.dependencies.session,
+    schoolChosen: () =>
+        AppConfig.hasFixedServer ||
+        widget.dependencies.schoolRepository.selected != null,
+  );
 
   @override
   void initState() {

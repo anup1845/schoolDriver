@@ -3,13 +3,17 @@ import 'secrets.dart';
 /// Environment configuration.
 ///
 /// The server can be set three ways (highest priority first):
-/// 1. In the app: Login → "School server" (saved on the device),
+/// 1. In the app: country → city → school before sign-in (saved on the device),
 /// 2. At build time: `flutter run --dart-define=BASE_URL=https://school.com`,
 /// 3. [defaultBaseUrl].
 abstract final class AppConfig {
-  /// Live development backend (HTTPS, behind Cloudflare).
+  /// The central server that lists countries, cities and schools.
+  static const String directoryUrl = 'https://radarschool.com';
+
+  /// Live development backend (HTTPS, behind Cloudflare). Only used by
+  /// drivers who signed in before the app asked for a school.
   ///
-  /// For a local Laravel server use the in-app server sheet or
+  /// For a local Laravel server use
   /// `--dart-define=BASE_URL=http://demoschool.<lan-ip>.nip.io:8000`.
   static const String defaultBaseUrl = 'https://development2.radarschool.com';
 
@@ -24,12 +28,10 @@ abstract final class AppConfig {
 
   static void setBaseUrl(String url) => _baseUrl = normalizeBaseUrl(url);
 
-  /// The build-time default (used by "Reset" in server settings).
-  static String get buildDefaultBaseUrl => normalizeBaseUrl(
-    _baseUrlOverride.isNotEmpty ? _baseUrlOverride : defaultBaseUrl,
-  );
+  /// Built for one fixed server: the school does not have to be chosen.
+  static const bool hasFixedServer = _baseUrlOverride != '';
 
-  /// Accepts what people type (`school.com`, `https://school.com/`,
+  /// Accepts any form of the address (`school.com`, `https://school.com/`,
   /// `https://school.com/api`) and returns `https://school.com`.
   static String normalizeBaseUrl(String input) {
     var url = input.trim();

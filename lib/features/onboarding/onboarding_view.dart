@@ -9,6 +9,7 @@ import '../../core/l10n/l10n_extensions.dart';
 import '../../core/router/app_router.dart';
 import '../../core/storage/app_preferences.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_logo.dart';
 import 'widgets/onboarding_scenes.dart';
 
 /// The animated scene of each slide, in order. Each plays only while its
@@ -150,19 +151,7 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              borderRadius: BorderRadius.circular(Radii.sm),
-            ),
-            child: const Icon(
-              Icons.directions_bus_filled_rounded,
-              color: AppColors.onAccent,
-              size: 24,
-            ),
-          ),
+          const AppLogo(size: 40),
           Gaps.w12,
           Expanded(
             child: Text(

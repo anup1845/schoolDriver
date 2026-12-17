@@ -15,6 +15,7 @@ import '../../core/router/app_router.dart';
 import '../../core/services/session_manager.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_avatar.dart';
+import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/state_views.dart';
 import '../../core/widgets/theme_toggle_button.dart';
@@ -372,19 +373,7 @@ class _TodayAppBar extends StatelessWidget {
       titleSpacing: Gaps.lg,
       title: Row(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              borderRadius: BorderRadius.circular(Radii.sm),
-            ),
-            child: const Icon(
-              Icons.directions_bus_filled_rounded,
-              size: 22,
-              color: AppColors.onAccent,
-            ),
-          ),
+          const AppLogo(size: 38),
           Gaps.w12,
           Flexible(
             child: Text(

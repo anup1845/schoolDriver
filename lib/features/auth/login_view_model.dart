@@ -6,16 +6,23 @@ import '../../core/network/server_probe.dart';
 import '../../core/services/session_manager.dart';
 import '../../core/storage/app_preferences.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/school_repository.dart';
 
 class LoginViewModel extends BaseViewModel {
-  LoginViewModel(this._auth, this._session, this._prefs, {ServerProbe? probe})
-    : _probe = probe ?? ServerProbe() {
+  LoginViewModel(
+    this._auth,
+    this._session,
+    this._prefs,
+    this._schools, {
+    ServerProbe? probe,
+  }) : _probe = probe ?? ServerProbe() {
     signOutReason = _session.consumeSignOutReason();
   }
 
   final AuthRepository _auth;
   final SessionManager _session;
   final AppPreferences _prefs;
+  final SchoolRepository _schools;
   final ServerProbe _probe;
 
   /// Shown once when the user was sent here by a 401 or 403.
@@ -28,13 +35,14 @@ class LoginViewModel extends BaseViewModel {
   bool? _serverReachable;
   bool? get serverReachable => _serverReachable;
 
-  String get serverHost {
+  /// The chosen school, or the server's host in a build for a fixed server.
+  String get schoolName => _schools.selected?.name ?? _serverHost;
+
+  String get _serverHost {
     final uri = Uri.tryParse(AppConfig.baseUrl);
     final host = uri?.host ?? AppConfig.baseUrl;
     return uri != null && uri.hasPort ? '$host:${uri.port}' : host;
   }
-
-  bool get serverIsSecure => AppConfig.baseUrl.startsWith('https://');
 
   /// The email used last time, to pre-fill the form.
   String get lastLogin => _prefs.lastLogin ?? '';
@@ -58,8 +66,8 @@ class LoginViewModel extends BaseViewModel {
     notify();
   }
 
-  /// Called after the server was changed in the settings sheet.
-  Future<void> serverChanged() async {
+  /// Called after another school was chosen.
+  Future<void> schoolChanged() async {
     setError(null);
     await checkServer();
   }

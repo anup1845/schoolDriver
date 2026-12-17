@@ -4,7 +4,7 @@
 //
 // Recreates a reinstall on iOS: the preferences are gone but the Keychain
 // still holds an old token. The app must start signed out, show the welcome
-// slides, walk through them and land on sign-in.
+// slides, walk through them and land on the school choice before sign-in.
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -12,8 +12,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:school_driver/app/app.dart';
 import 'package:school_driver/app/dependencies.dart';
 import 'package:school_driver/core/storage/app_preferences.dart';
-import 'package:school_driver/features/auth/login_view.dart';
 import 'package:school_driver/features/onboarding/onboarding_view.dart';
+import 'package:school_driver/features/school/school_picker_view.dart';
 import 'package:school_driver/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -73,8 +73,8 @@ void main() {
     await pumpUntil(t, find.text(l10n.onboardingTitle3));
 
     await t.tap(find.text(l10n.onboardingGetStarted));
-    await pumpUntil(t, find.byType(LoginView));
-    expect(find.text(l10n.signIn), findsWidgets);
+    await pumpUntil(t, find.byType(SchoolPickerView));
+    expect(find.text(l10n.chooseCountry), findsOneWidget);
 
     final prefs = await AppPreferences.create();
     expect(prefs.onboardingSeen, isTrue);

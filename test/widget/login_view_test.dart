@@ -15,6 +15,7 @@ import 'package:school_driver/core/services/theme_controller.dart';
 import 'package:school_driver/core/storage/app_preferences.dart';
 import 'package:school_driver/data/models/driver_user.dart';
 import 'package:school_driver/data/repositories/auth_repository.dart';
+import 'package:school_driver/data/repositories/school_repository.dart';
 import 'package:school_driver/features/auth/login_view.dart';
 import 'package:school_driver/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +60,7 @@ void main() {
     providers: [
       Provider<AuthRepository>.value(value: auth),
       Provider<AppPreferences>.value(value: prefs),
+      Provider<SchoolRepository>.value(value: FakeSchoolRepository()),
       ChangeNotifierProvider.value(value: session),
       ChangeNotifierProvider.value(value: LocaleController(prefs)),
       ChangeNotifierProvider.value(value: ThemeController(prefs)),

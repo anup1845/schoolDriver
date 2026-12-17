@@ -770,30 +770,6 @@ abstract class AppLocalizations {
   /// **'Ready for today\'s route?'**
   String get loginHeadline;
 
-  /// No description provided for @schoolServer.
-  ///
-  /// In en, this message translates to:
-  /// **'School server'**
-  String get schoolServer;
-
-  /// No description provided for @serverHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. https://yourschool.com'**
-  String get serverHint;
-
-  /// No description provided for @serverDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The web address of your school\'s system. Ask the school office if you are not sure.'**
-  String get serverDescription;
-
-  /// No description provided for @testConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Test connection'**
-  String get testConnection;
-
   /// No description provided for @connectionOk.
   ///
   /// In en, this message translates to:
@@ -806,35 +782,11 @@ abstract class AppLocalizations {
   /// **'Can\'t reach this server'**
   String get connectionFailed;
 
-  /// No description provided for @invalidServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid web address'**
-  String get invalidServer;
-
-  /// No description provided for @save.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get save;
-
-  /// No description provided for @useDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Use default'**
-  String get useDefault;
-
   /// No description provided for @errorServerUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t reach the school server ({host}). Check your Wi-Fi or mobile data, or the server address.'**
-  String errorServerUnreachable(String host);
-
-  /// No description provided for @changeServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Change server'**
-  String get changeServer;
+  /// **'Can\'t reach {school}. Check your Wi-Fi or mobile data and try again.'**
+  String errorServerUnreachable(String school);
 
   /// No description provided for @loginHelp.
   ///
@@ -1369,6 +1321,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in as {name}'**
   String logoutSubtitle(String name);
+
+  /// No description provided for @chooseCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your country'**
+  String get chooseCountry;
+
+  /// No description provided for @chooseCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your city'**
+  String get chooseCity;
+
+  /// No description provided for @chooseSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your school'**
+  String get chooseSchool;
+
+  /// No description provided for @chooseSchoolIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your school to sign in.'**
+  String get chooseSchoolIntro;
+
+  /// No description provided for @changeSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Change school'**
+  String get changeSchool;
+
+  /// No description provided for @noCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'No countries available yet'**
+  String get noCountries;
+
+  /// No description provided for @noCities.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities in this country yet'**
+  String get noCities;
+
+  /// No description provided for @noSchools.
+  ///
+  /// In en, this message translates to:
+  /// **'No schools in this city yet'**
+  String get noSchools;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches found'**
+  String get noMatches;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String stepOf(int step, int total);
 }
 
 class _AppLocalizationsDelegate

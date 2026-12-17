@@ -958,7 +958,14 @@ class OnboardingBoardingScene extends StatelessWidget {
 
   final bool active;
 
-  static const _students = [
+  static const _arabicStudents = [
+    ('يع', 'يوسف'),
+    ('مح', 'مريم'),
+    ('عس', 'عمر'),
+    ('زأ', 'زينب'),
+  ];
+
+  static const _englishStudents = [
     ('AR', 'Ayaan'),
     ('SI', 'Sara'),
     ('NJ', 'Nusrat'),
@@ -970,6 +977,9 @@ class OnboardingBoardingScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final students = Localizations.localeOf(context).languageCode == 'ar'
+        ? _arabicStudents
+        : _englishStudents;
     return _Looping(
       active: active,
       period: const Duration(milliseconds: 6400),
@@ -979,14 +989,14 @@ class OnboardingBoardingScene extends StatelessWidget {
           final u = math.min(box.maxWidth, box.maxHeight * 1.05);
           final fade = _loopFade(t, inEnd: .001, outStart: .9);
           final levels = [
-            for (var i = 0; i < _students.length; i++)
+            for (var i = 0; i < students.length; i++)
               _seg(t, _checkAt(i), _checkAt(i) + .08) * fade,
           ];
           final progress =
               levels
                   .map(Curves.easeOutCubic.transform)
                   .fold(.0, (a, b) => a + b) /
-              _students.length;
+              students.length;
           final count = levels.where((k) => k >= .5).length;
           final ring = u * .44;
 
@@ -1010,7 +1020,7 @@ class OnboardingBoardingScene extends StatelessWidget {
                               color: AppColors.accent,
                             ),
                             Text(
-                              '$count/${_students.length}',
+                              '$count/${students.length}',
                               style: theme.textTheme.displaySmall?.copyWith(
                                 color: Colors.white,
                                 fontSize: ring * .22,
@@ -1039,8 +1049,8 @@ class OnboardingBoardingScene extends StatelessWidget {
                           if (col > 0) SizedBox(width: u * .03),
                           Expanded(
                             child: _StudentChip(
-                              initials: _students[row * 2 + col].$1,
-                              name: _students[row * 2 + col].$2,
+                              initials: students[row * 2 + col].$1,
+                              name: students[row * 2 + col].$2,
                               level: levels[row * 2 + col],
                               unit: u,
                             ),

@@ -5,6 +5,7 @@ import '../../data/models/trip_session.dart';
 import '../../features/auth/login_view.dart';
 import '../../features/onboarding/onboarding_view.dart';
 import '../../features/schedules/today_schedules_view.dart';
+import '../../features/school/school_picker_view.dart';
 import '../../features/settings/settings_view.dart';
 import '../../features/splash/splash_view.dart';
 import '../../features/trip/trip_view.dart';
@@ -13,6 +14,7 @@ import '../services/session_manager.dart';
 abstract final class AppRoutes {
   static const splash = '/';
   static const onboarding = '/welcome';
+  static const school = '/school';
   static const login = '/login';
   static const today = '/today';
   static const trip = '/trip';
@@ -20,11 +22,16 @@ abstract final class AppRoutes {
 }
 
 /// Declarative routing. Auth guarding lives in one place ([_redirect]):
-/// signing out (or a 401) anywhere sends the driver back to login.
-GoRouter buildRouter(SessionManager session) => GoRouter(
+/// signing out (or a 401) anywhere sends the driver back to login, and login
+/// opens only once [schoolChosen], since it needs the school's server.
+GoRouter buildRouter(
+  SessionManager session, {
+  required bool Function() schoolChosen,
+}) => GoRouter(
   initialLocation: AppRoutes.splash,
   refreshListenable: session,
-  redirect: (context, state) => _redirect(session, state.matchedLocation),
+  redirect: (context, state) =>
+      _redirect(session, state.matchedLocation, schoolChosen()),
   routes: [
     GoRoute(
       path: AppRoutes.splash,
@@ -33,6 +40,10 @@ GoRouter buildRouter(SessionManager session) => GoRouter(
     GoRoute(
       path: AppRoutes.onboarding,
       pageBuilder: (_, state) => _fade(state, const OnboardingView()),
+    ),
+    GoRoute(
+      path: AppRoutes.school,
+      pageBuilder: (_, state) => _fade(state, const SchoolPickerView()),
     ),
     GoRoute(
       path: AppRoutes.login,
@@ -59,10 +70,13 @@ GoRouter buildRouter(SessionManager session) => GoRouter(
 );
 
 @visibleForTesting
-String? redirectFor(SessionManager session, String location) =>
-    _redirect(session, location);
+String? redirectFor(
+  SessionManager session,
+  String location, {
+  bool schoolChosen = true,
+}) => _redirect(session, location, schoolChosen);
 
-String? _redirect(SessionManager session, String location) {
+String? _redirect(SessionManager session, String location, bool schoolChosen) {
   if (session.status == AuthStatus.unknown) {
     return location == AppRoutes.splash ? null : AppRoutes.splash;
   }
@@ -71,12 +85,17 @@ String? _redirect(SessionManager session, String location) {
     // The splash stays too: it decides between the slides and login once
     // its progress reaches 100%. Without it, restoring a signed-out session
     // would jump straight to login and the slides could never show.
-    const open = {AppRoutes.splash, AppRoutes.login, AppRoutes.onboarding};
-    return open.contains(location) ? null : AppRoutes.login;
+    const open = {AppRoutes.splash, AppRoutes.onboarding, AppRoutes.school};
+    if (open.contains(location)) return null;
+    if (!schoolChosen) return AppRoutes.school;
+    return location == AppRoutes.login ? null : AppRoutes.login;
   }
-  if (location == AppRoutes.login || location == AppRoutes.onboarding) {
-    return AppRoutes.today;
-  }
+  const signedOutOnly = {
+    AppRoutes.login,
+    AppRoutes.onboarding,
+    AppRoutes.school,
+  };
+  if (signedOutOnly.contains(location)) return AppRoutes.today;
   return null;
 }
 

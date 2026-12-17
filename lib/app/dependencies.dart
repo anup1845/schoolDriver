@@ -19,6 +19,7 @@ import '../core/storage/token_storage.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/directions_repository.dart';
 import '../data/repositories/schedule_repository.dart';
+import '../data/repositories/school_repository.dart';
 import '../data/repositories/sos_repository.dart';
 import '../data/repositories/student_repository.dart';
 import '../data/repositories/trip_repository.dart';
@@ -38,6 +39,7 @@ class AppDependencies {
     required this.locationSource,
     required this.tracking,
     required this.authRepository,
+    required this.schoolRepository,
     required this.scheduleRepository,
     required this.tripRepository,
     required this.studentRepository,
@@ -86,6 +88,14 @@ class AppDependencies {
     // Leaving the account must never leave GPS running.
     session.addSignOutHook(() => tracking.stop());
 
+    final schoolRepository = SchoolRepositoryImpl(
+      ApiClient(tokenProvider: () => null, onUnauthorized: () {}),
+      preferences,
+      // Trip ids repeat between schools: GPS points still waiting for the
+      // old school must never reach the new one.
+      onServerChanging: () => tracking.stop(clearQueue: true),
+    );
+
     final permissions = PermissionService();
     final resumer = TrackingResumer(
       tracking: tracking,
@@ -106,6 +116,7 @@ class AppDependencies {
       locationSource: locationSource,
       tracking: tracking,
       authRepository: authRepository,
+      schoolRepository: schoolRepository,
       scheduleRepository: ScheduleRepositoryImpl(api),
       tripRepository: tripRepository,
       studentRepository: StudentRepositoryImpl(api),
@@ -125,6 +136,7 @@ class AppDependencies {
   final LocationSource locationSource;
   final TripTrackingService tracking;
   final AuthRepository authRepository;
+  final SchoolRepository schoolRepository;
   final ScheduleRepository scheduleRepository;
   final TripRepository tripRepository;
   final StudentRepository studentRepository;
@@ -137,6 +149,7 @@ class AppDependencies {
     Provider<PermissionService>.value(value: permissions),
     Provider<LocationSource>.value(value: locationSource),
     Provider<AuthRepository>.value(value: authRepository),
+    Provider<SchoolRepository>.value(value: schoolRepository),
     Provider<ScheduleRepository>.value(value: scheduleRepository),
     Provider<TripRepository>.value(value: tripRepository),
     Provider<StudentRepository>.value(value: studentRepository),

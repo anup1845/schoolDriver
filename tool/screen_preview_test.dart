@@ -30,6 +30,7 @@ import 'package:school_driver/core/theme/app_theme.dart';
 import 'package:school_driver/data/models/driver_user.dart';
 import 'package:school_driver/data/models/duty_schedule.dart';
 import 'package:school_driver/data/models/route_student.dart';
+import 'package:school_driver/data/models/school.dart';
 import 'package:school_driver/data/models/trip_session.dart';
 import 'package:school_driver/data/models/trip_type.dart';
 import 'package:school_driver/data/models/vehicle.dart';
@@ -37,11 +38,13 @@ import 'package:school_driver/data/models/vehicle_route.dart';
 import 'package:school_driver/data/repositories/auth_repository.dart';
 import 'package:school_driver/data/repositories/directions_repository.dart';
 import 'package:school_driver/data/repositories/schedule_repository.dart';
+import 'package:school_driver/data/repositories/school_repository.dart';
 import 'package:school_driver/data/repositories/student_repository.dart';
 import 'package:school_driver/data/repositories/trip_repository.dart';
 import 'package:school_driver/features/auth/login_view.dart';
 import 'package:school_driver/features/onboarding/onboarding_view.dart';
 import 'package:school_driver/features/schedules/today_schedules_view.dart';
+import 'package:school_driver/features/school/school_picker_view.dart';
 import 'package:school_driver/features/settings/settings_view.dart';
 import 'package:school_driver/features/trip/trip_view.dart';
 import 'package:school_driver/l10n/generated/app_localizations.dart';
@@ -250,6 +253,14 @@ Future<void> main() async {
       providers: [
         Provider<AppPreferences>.value(value: prefs),
         Provider<AuthRepository>.value(value: FakeAuthRepository()),
+        Provider<SchoolRepository>.value(
+          value: FakeSchoolRepository()
+            ..selected = const School(
+              id: 135,
+              name: 'Agora',
+              baseUrl: 'https://agora.radarschool.com',
+            ),
+        ),
         Provider<ScheduleRepository>.value(
           value: _Schedules([_afternoon, _morning]),
         ),
@@ -285,6 +296,7 @@ Future<void> main() async {
 
   final screens = <String, Widget Function()>{
     'onboarding': () => const OnboardingView(),
+    'school': () => const SchoolPickerView(),
     'login': () => const LoginView(),
     'today': () => const TodaySchedulesView(),
     'settings': () => const SettingsView(),
@@ -313,7 +325,7 @@ Future<void> main() async {
         // iPhone 15: 393 x 852 pt, rendered at 2x, tall enough to scroll.
         t.view.physicalSize = Size(
           393 * 2,
-          (name == 'login' || name == 'onboarding' ? 852 : 1600) * 2,
+          (const {'login', 'onboarding', 'school'}.contains(name) ? 852 : 1600) * 2,
         );
         t.view.devicePixelRatio = 2;
         t.platformDispatcher.textScaleFactorTestValue = 1;

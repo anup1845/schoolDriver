@@ -14,6 +14,7 @@ class AppPreferences {
   static const _locationQueueKey = 'gps_queue_v1';
   static const _batteryPromptKey = 'battery_prompt_shown';
   static const _serverUrlKey = 'server_url';
+  static const _schoolKey = 'school';
   static const _lastLoginKey = 'last_login';
   static const _themeModeKey = 'theme_mode';
   static const _onboardingKey = 'onboarding_seen';
@@ -45,9 +46,13 @@ class AppPreferences {
 
   /// Server chosen in the app; `null` uses the build default.
   String? get serverUrl => _prefs.getString(_serverUrlKey);
-  Future<void> setServerUrl(String? value) => value == null
-      ? _prefs.remove(_serverUrlKey)
-      : _prefs.setString(_serverUrlKey, value);
+  Future<void> setServerUrl(String value) =>
+      _prefs.setString(_serverUrlKey, value);
+
+  /// The chosen school (see `SchoolRepository`), or `null`.
+  String? get schoolJson => _prefs.getString(_schoolKey);
+  Future<void> setSchoolJson(String value) =>
+      _prefs.setString(_schoolKey, value);
 
   /// Pre-fills the email field on the next login.
   String? get lastLogin => _prefs.getString(_lastLoginKey);

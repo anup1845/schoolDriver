@@ -400,40 +400,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginHeadline => 'جاهز لمسار اليوم؟';
 
   @override
-  String get schoolServer => 'خادم المدرسة';
-
-  @override
-  String get serverHint => 'مثال: https://yourschool.com';
-
-  @override
-  String get serverDescription =>
-      'عنوان نظام مدرستك على الويب. اسأل إدارة المدرسة إن لم تكن متأكدًا.';
-
-  @override
-  String get testConnection => 'اختبار الاتصال';
-
-  @override
   String get connectionOk => 'الخادم متاح';
 
   @override
   String get connectionFailed => 'تعذر الوصول إلى هذا الخادم';
 
   @override
-  String get invalidServer => 'أدخل عنوان ويب صالحًا';
-
-  @override
-  String get save => 'حفظ';
-
-  @override
-  String get useDefault => 'استخدام الافتراضي';
-
-  @override
-  String errorServerUnreachable(String host) {
-    return 'تعذر الوصول إلى خادم المدرسة ($host). تحقق من Wi-Fi أو بيانات الجوال أو عنوان الخادم.';
+  String errorServerUnreachable(String school) {
+    return 'تعذر الوصول إلى $school. تحقق من Wi-Fi أو بيانات الجوال وحاول مرة أخرى.';
   }
-
-  @override
-  String get changeServer => 'تغيير الخادم';
 
   @override
   String get loginHelp =>
@@ -802,5 +777,40 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String logoutSubtitle(String name) {
     return 'مسجّل الدخول باسم $name';
+  }
+
+  @override
+  String get chooseCountry => 'اختر بلدك';
+
+  @override
+  String get chooseCity => 'اختر مدينتك';
+
+  @override
+  String get chooseSchool => 'اختر مدرستك';
+
+  @override
+  String get chooseSchoolIntro => 'ابحث عن مدرستك لتسجيل الدخول.';
+
+  @override
+  String get changeSchool => 'تغيير المدرسة';
+
+  @override
+  String get noCountries => 'لا توجد بلدان متاحة بعد';
+
+  @override
+  String get noCities => 'لا توجد مدن في هذا البلد بعد';
+
+  @override
+  String get noSchools => 'لا توجد مدارس في هذه المدينة بعد';
+
+  @override
+  String get noMatches => 'لا توجد نتائج';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'الخطوة $step من $total';
   }
 }

@@ -18,14 +18,17 @@ end trip with unmarked-students check · phone-clock warning · English + Arabic
 
 ```bash
 flutter pub get
-flutter run                                   # live server: https://development2.radarschool.com
+flutter run                                   # pick country, city and school in the app
 flutter run --dart-define=BASE_URL=http://demoschool.<lan-ip>.nip.io:8000   # local Laravel
 flutter test                                  # unit + widget tests
 ```
 
-The server can also be changed **inside the app**: tap the server chip
-under the Sign in button. The status dot shows whether the server can be
-reached, and the choice is saved on the device.
+Before sign-in the driver picks **country → city → school** from the central
+directory (`https://radarschool.com/api/saas/...`). The school's `api_url`
+becomes the app's base URL and is saved on the device. To change it, tap the
+school chip under the Sign in button; its dot shows whether the school's
+server can be reached. A build with `BASE_URL` skips this step until a school
+is chosen in the app.
 
 ### Google Maps key (not committed)
 
@@ -43,6 +46,14 @@ The trip map draws the route along real roads using the Routes API (with
 the Directions API as a fallback). Each route is cached on the device, so
 it costs one request per route, not one per trip. If routing is unavailable,
 the map shows a dashed straight-line route.
+
+### Logo and demo video
+
+The logo is drawn in `lib/core/widgets/app_logo.dart`. After changing it, run
+`flutter test tool/app_icon_test.dart` to redraw every launcher icon (then drop
+the alpha channel of the iOS ones: the App Store refuses it).
+`tool/demo_video_main.dart` plays a tour of the app by itself, with sample
+data, for screen recordings: in Arabic on an Arabic phone, else in English.
 
 ### Smoke test against a real backend (read-only)
 

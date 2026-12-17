@@ -2,26 +2,31 @@ import 'dart:async';
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n/l10n_extensions.dart';
-import '../../core/services/locale_controller.dart';
+import '../../core/router/app_router.dart';
 import '../../core/services/session_manager.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/language_toggle_button.dart';
 import '../../core/widgets/pulse_dot.dart';
 import '../../core/widgets/theme_toggle_button.dart';
 import 'login_view_model.dart';
-import 'server_settings_sheet.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) =>
-        LoginViewModel(context.read(), context.read(), context.read())
-          ..checkServer(),
+    create: (context) => LoginViewModel(
+      context.read(),
+      context.read(),
+      context.read(),
+      context.read(),
+    )..checkServer(),
     child: const _LoginBody(),
   );
 }
@@ -62,9 +67,10 @@ class _LoginBodyState extends State<_LoginBody> {
     if (ok) unawaited(HapticFeedback.lightImpact());
   }
 
-  Future<void> _openServerSettings() async {
+  Future<void> _changeSchool() async {
     final vm = context.read<LoginViewModel>();
-    if (await showServerSettingsSheet(context)) await vm.serverChanged();
+    final changed = await context.push<bool>(AppRoutes.school);
+    if (changed ?? false) await vm.schoolChanged();
   }
 
   @override
@@ -95,7 +101,7 @@ class _LoginBodyState extends State<_LoginBody> {
                           passwordController: _passwordController,
                           passwordFocus: _passwordFocus,
                           onSubmit: _submit,
-                          onServerTap: _openServerSettings,
+                          onSchoolTap: _changeSchool,
                         ),
                       ),
                     ),
@@ -135,19 +141,7 @@ class _Hero extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(Radii.sm),
-                  ),
-                  child: const Icon(
-                    Icons.directions_bus_filled_rounded,
-                    color: AppColors.onAccent,
-                    size: 24,
-                  ),
-                ),
+                const AppLogo(size: 40),
                 Gaps.w12,
                 Expanded(
                   child: Text(
@@ -162,7 +156,7 @@ class _Hero extends StatelessWidget {
                 ),
                 const ThemeToggleButton(onDeep: true),
                 Gaps.w8,
-                const _LanguageToggle(),
+                const LanguageToggleButton(),
               ],
             ),
           ),
@@ -476,7 +470,7 @@ class _LoginForm extends StatelessWidget {
     required this.passwordController,
     required this.passwordFocus,
     required this.onSubmit,
-    required this.onServerTap,
+    required this.onSchoolTap,
   });
 
   final GlobalKey<FormState> formKey;
@@ -484,7 +478,7 @@ class _LoginForm extends StatelessWidget {
   final TextEditingController passwordController;
   final FocusNode passwordFocus;
   final VoidCallback onSubmit;
-  final VoidCallback onServerTap;
+  final VoidCallback onSchoolTap;
 
   @override
   Widget build(BuildContext context) {
@@ -505,7 +499,7 @@ class _LoginForm extends StatelessWidget {
               ),
             ),
             Gaps.h16,
-            _ErrorBanner(vm: vm, onChangeServer: onServerTap),
+            _ErrorBanner(vm: vm, onChangeSchool: onSchoolTap),
             _AuthField(
               controller: loginController,
               label: l10n.emailOrUsername,
@@ -556,7 +550,11 @@ class _LoginForm extends StatelessWidget {
             const Spacer(),
             Gaps.h24,
             Center(
-              child: _ServerChip(vm: vm, onTap: onServerTap),
+              child: _SchoolChip(
+                vm: vm,
+                // Not mid sign-in: the token belongs to the old server.
+                onTap: vm.isBusy ? null : onSchoolTap,
+              ),
             ),
             Gaps.h8,
             Text(
@@ -770,12 +768,12 @@ class _AuthField extends StatelessWidget {
   }
 }
 
-/// "● school.example.com" pill: server status. Tap to change the server.
-class _ServerChip extends StatelessWidget {
-  const _ServerChip({required this.vm, required this.onTap});
+/// "● School name" pill: server status. Tap to change the school.
+class _SchoolChip extends StatelessWidget {
+  const _SchoolChip({required this.vm, required this.onTap});
 
   final LoginViewModel vm;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -790,8 +788,13 @@ class _ServerChip extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '${l10n.schoolServer}: ${vm.serverHost}. '
-          '${reachable == false ? l10n.connectionFailed : l10n.connectionOk}',
+          '${vm.schoolName}. '
+          '${switch (reachable) {
+            null => '',
+            true => '${l10n.connectionOk}. ',
+            false => '${l10n.connectionFailed}. ',
+          }}'
+          '${l10n.changeSchool}',
       excludeSemantics: true,
       child: Material(
         color: color.withValues(alpha: .1),
@@ -811,7 +814,7 @@ class _ServerChip extends StatelessWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 240),
                     child: Text(
-                      vm.serverHost,
+                      vm.schoolName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(
@@ -820,7 +823,7 @@ class _ServerChip extends StatelessWidget {
                     ),
                   ),
                   Gaps.w8,
-                  Icon(Icons.tune_rounded, size: 16, color: color),
+                  Icon(Icons.swap_horiz_rounded, size: 16, color: color),
                 ],
               ),
             ),
@@ -832,17 +835,17 @@ class _ServerChip extends StatelessWidget {
 }
 
 class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.vm, required this.onChangeServer});
+  const _ErrorBanner({required this.vm, required this.onChangeSchool});
 
   final LoginViewModel vm;
-  final VoidCallback onChangeServer;
+  final VoidCallback onChangeSchool;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final connection = vm.isConnectionError;
     final text = connection
-        ? l10n.errorServerUnreachable(vm.serverHost)
+        ? l10n.errorServerUnreachable(vm.schoolName)
         : vm.error?.describe(l10n) ??
               switch (vm.signOutReason) {
                 SignOutReason.sessionExpired => l10n.errorSessionExpired,
@@ -895,38 +898,14 @@ class _ErrorBanner extends StatelessWidget {
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: TextButton.icon(
-                        onPressed: onChangeServer,
-                        icon: const Icon(Icons.dns_rounded, size: 18),
-                        label: Text(l10n.changeServer),
+                        onPressed: onChangeSchool,
+                        icon: const Icon(Icons.school_rounded, size: 18),
+                        label: Text(l10n.changeSchool),
                       ),
                     ),
                 ],
               ),
             ),
-    );
-  }
-}
-
-class _LanguageToggle extends StatelessWidget {
-  const _LanguageToggle();
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = context.watch<LocaleController>();
-    final current =
-        (controller.locale ?? Localizations.localeOf(context)).languageCode;
-    final next = current == 'ar' ? 'en' : 'ar';
-    return TextButton.icon(
-      onPressed: () => controller.setLocale(Locale(next)),
-      style: TextButton.styleFrom(
-        foregroundColor: Colors.white,
-        backgroundColor: Colors.white.withValues(alpha: .12),
-        shape: const StadiumBorder(),
-        minimumSize: const Size(48, 44),
-        padding: const EdgeInsets.symmetric(horizontal: Gaps.lg),
-      ),
-      icon: const Icon(Icons.translate_rounded, size: 18),
-      label: Text(next == 'ar' ? 'العربية' : 'English'),
     );
   }
 }

@@ -13,6 +13,7 @@ import '../../core/l10n/l10n_extensions.dart';
 import '../../core/router/app_router.dart';
 import '../../core/storage/app_preferences.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_logo.dart';
 import 'splash_view_model.dart';
 
 class SplashView extends StatefulWidget {
@@ -121,26 +122,7 @@ class _SplashViewState extends State<SplashView>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(Radii.xl),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.accent.withValues(alpha: .35),
-                                blurRadius: 48,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.directions_bus_filled_rounded,
-                            size: 64,
-                            color: AppColors.onAccent,
-                          ),
-                        )
+                    const AppLogo(size: 120, glow: true)
                         .animate()
                         .fadeIn(duration: Motion.slow)
                         .scale(

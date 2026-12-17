@@ -399,40 +399,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginHeadline => 'Ready for today\'s route?';
 
   @override
-  String get schoolServer => 'School server';
-
-  @override
-  String get serverHint => 'e.g. https://yourschool.com';
-
-  @override
-  String get serverDescription =>
-      'The web address of your school\'s system. Ask the school office if you are not sure.';
-
-  @override
-  String get testConnection => 'Test connection';
-
-  @override
   String get connectionOk => 'Server reachable';
 
   @override
   String get connectionFailed => 'Can\'t reach this server';
 
   @override
-  String get invalidServer => 'Enter a valid web address';
-
-  @override
-  String get save => 'Save';
-
-  @override
-  String get useDefault => 'Use default';
-
-  @override
-  String errorServerUnreachable(String host) {
-    return 'Can\'t reach the school server ($host). Check your Wi-Fi or mobile data, or the server address.';
+  String errorServerUnreachable(String school) {
+    return 'Can\'t reach $school. Check your Wi-Fi or mobile data and try again.';
   }
-
-  @override
-  String get changeServer => 'Change server';
 
   @override
   String get loginHelp => 'Trouble signing in? Contact your school office.';
@@ -800,5 +775,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String logoutSubtitle(String name) {
     return 'Signed in as $name';
+  }
+
+  @override
+  String get chooseCountry => 'Choose your country';
+
+  @override
+  String get chooseCity => 'Choose your city';
+
+  @override
+  String get chooseSchool => 'Choose your school';
+
+  @override
+  String get chooseSchoolIntro => 'Find your school to sign in.';
+
+  @override
+  String get changeSchool => 'Change school';
+
+  @override
+  String get noCountries => 'No countries available yet';
+
+  @override
+  String get noCities => 'No cities in this country yet';
+
+  @override
+  String get noSchools => 'No schools in this city yet';
+
+  @override
+  String get noMatches => 'No matches found';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'Step $step of $total';
   }
 }
