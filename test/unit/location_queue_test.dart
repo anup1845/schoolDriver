@@ -61,4 +61,21 @@ void main() {
     expect(queue.length, 3);
     expect(queue.peek(1).single.recordedAt, point(2).recordedAt);
   });
+
+  test(
+    'a long offline backlog is saved in the background, not per point',
+    () async {
+      final queue = LocationQueue(
+        prefs,
+        persistDelay: const Duration(milliseconds: 20),
+      )..bindTrip(7);
+      for (var i = 0; i < LocationQueue.eagerPersistLimit + 5; i++) {
+        queue.add(point(i % 60));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+
+      final restored = LocationQueue(await AppPreferences.create());
+      expect(restored.length, LocationQueue.eagerPersistLimit + 5);
+    },
+  );
 }

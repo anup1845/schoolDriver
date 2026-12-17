@@ -56,7 +56,7 @@
       }
     }
   },
-  "startTripConfirmMessage": "The bus position will be shared with the school every 10 seconds until you end the trip.",
+  "startTripConfirmMessage": "The bus position will be shared live with the school until you end the trip.",
   "permissionLocationTitle": "Location access needed",
   "permissionLocationMessage": "To share the bus position, allow location access \"All the time\". A trip cannot be tracked without it.",
   "permissionDeniedForever": "Location permission is blocked. Open settings and allow location \"All the time\".",
@@ -300,6 +300,9 @@
   },
   "checkInAllConfirmMessage": "Guardians will be told their child is on the bus.",
   "endRunningTripFirst": "End the running trip first",
+  "backgroundLimitedTitle": "Tracking may stop if the phone closes the app",
+  "backgroundLimitedMessage": "Allow location \"All the time\" and turn off battery optimisation, so tracking comes back on its own after a restart.",
+  "backgroundLimitedFix": "Fix",
   "clockWrongTitle": "Phone time is wrong",
   "clockWrongMessage": "Turn on automatic date & time, otherwise guardians will not see the bus move.",
   "endTripDropOnBusWarning": "{count, plural, =1{1 student is still on the bus.} other{{count} students are still on the bus.}}",

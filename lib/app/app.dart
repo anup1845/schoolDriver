@@ -23,11 +23,28 @@ class SchoolDriverApp extends StatefulWidget {
   State<SchoolDriverApp> createState() => _SchoolDriverAppState();
 }
 
-class _SchoolDriverAppState extends State<SchoolDriverApp> {
+class _SchoolDriverAppState extends State<SchoolDriverApp>
+    with WidgetsBindingObserver {
   late final GoRouter _router = buildRouter(widget.dependencies.session);
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // A trip that could not resume without a screen (e.g. location only
+    // "while in use") resumes as soon as the driver opens the app.
+    if (state == AppLifecycleState.resumed) {
+      widget.dependencies.resumer.resumeIfNeeded();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     super.dispose();
   }

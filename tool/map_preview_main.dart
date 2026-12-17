@@ -2,6 +2,7 @@
 // simulated GPS, nothing sent to the school server):
 //   flutter run -t tool/map_preview_main.dart
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -84,15 +85,23 @@ Future<void> main() async {
     const TripSession(tripId: 1, scheduleId: 1, type: TripType.pickup),
     notification: const TrackingNotification(title: 't', text: 't'),
   );
-  // Drive the bus along the road route once it has loaded.
-  var i = 0;
+  // Drive the bus along the road route once it has loaded: a fix every
+  // 2 s at ~40 km/h, scattered by up to 15 m like city GPS.
+  var along = 0.0;
+  final noise = math.Random(7);
   Timer.periodic(const Duration(seconds: 2), (_) {
-    final points = vm.route?.points;
-    if (points == null || points.isEmpty) return;
-    i = (i + 12).clamp(0, points.length - 1);
-    final p = points[i];
+    if (vm.route == null) return;
+    along += 22;
+    final p = vm.pointAt(along);
+    final dLat = (noise.nextDouble() - .5) * 30 / 111320;
+    final dLng = (noise.nextDouble() - .5) * 30 / 102000;
     source.controller.add(
-      fakePosition(lat: p.latitude, lng: p.longitude, speed: 0),
+      fakePosition(
+        lat: p.latitude + dLat,
+        lng: p.longitude + dLng,
+        speed: 11,
+        accuracy: 12,
+      ),
     );
   });
 

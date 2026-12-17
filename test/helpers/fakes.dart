@@ -22,6 +22,7 @@ Position fakePosition({
   double speed = 5,
   double heading = 45,
   double accuracy = 6,
+  bool isMocked = false,
 }) => Position(
   latitude: lat,
   longitude: lng,
@@ -33,6 +34,7 @@ Position fakePosition({
   headingAccuracy: 0,
   speed: speed,
   speedAccuracy: 0,
+  isMocked: isMocked,
 );
 
 class FakeLocationSource implements LocationSource {

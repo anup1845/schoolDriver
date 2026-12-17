@@ -11,6 +11,8 @@ import '../core/services/permission_service.dart';
 import '../core/services/server_clock.dart';
 import '../core/services/session_manager.dart';
 import '../core/services/theme_controller.dart';
+import '../core/services/tracking_keep_alive.dart';
+import '../core/services/tracking_resumer.dart';
 import '../core/services/trip_tracking_service.dart';
 import '../core/storage/app_preferences.dart';
 import '../core/storage/token_storage.dart';
@@ -32,6 +34,7 @@ class AppDependencies {
     required this.localeController,
     required this.themeController,
     required this.permissions,
+    required this.resumer,
     required this.locationSource,
     required this.tracking,
     required this.authRepository,
@@ -69,10 +72,13 @@ class AppDependencies {
     final tripRepository = TripRepositoryImpl(api);
 
     final locationSource = GeolocatorLocationSource();
+    final keepAlive = PlatformKeepAlive();
     final tracking = TripTrackingService(
       repository: tripRepository,
       queue: LocationQueue(preferences),
       source: locationSource,
+      store: ActiveTripStore(preferences),
+      keepAlive: keepAlive,
       connectivityChanges: Connectivity().onConnectivityChanged.map(
         (results) => results.any((r) => r != ConnectivityResult.none),
       ),
@@ -80,13 +86,23 @@ class AppDependencies {
     // Leaving the account must never leave GPS running.
     session.addSignOutHook(() => tracking.stop());
 
+    final permissions = PermissionService();
+    final resumer = TrackingResumer(
+      tracking: tracking,
+      trips: tripRepository,
+      permissions: permissions,
+      loadToken: () async => tokens.token ?? await tokens.load(),
+    );
+    keepAlive.onResumeRequested = resumer.resumeIfNeeded;
+
     return AppDependencies._(
       preferences: preferences,
       session: session,
       serverClock: serverClock,
       localeController: LocaleController(preferences),
       themeController: ThemeController(preferences),
-      permissions: PermissionService(),
+      permissions: permissions,
+      resumer: resumer,
       locationSource: locationSource,
       tracking: tracking,
       authRepository: authRepository,
@@ -103,6 +119,9 @@ class AppDependencies {
   final LocaleController localeController;
   final ThemeController themeController;
   final PermissionService permissions;
+
+  /// Restarts GPS for a trip that was running when the app went away.
+  final TrackingResumer resumer;
   final LocationSource locationSource;
   final TripTrackingService tracking;
   final AuthRepository authRepository;

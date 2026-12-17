@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../constants/app_constants.dart';
+
 /// Text of the persistent Android notification shown while tracking.
 class TrackingNotification {
   const TrackingNotification({required this.title, required this.text});
@@ -31,7 +33,7 @@ class GeolocatorLocationSource implements LocationSource {
     try {
       return await Geolocator.getCurrentPosition(
         locationSettings: LocationSettings(
-          accuracy: LocationAccuracy.high,
+          accuracy: LocationAccuracy.bestForNavigation,
           timeLimit: timeLimit,
         ),
       );
@@ -44,10 +46,14 @@ class GeolocatorLocationSource implements LocationSource {
   static LocationSettings _settings(TrackingNotification n) {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
+        // Fused provider, high accuracy, a fix every 2 s (fastest 1 s on
+        // Android 12 and older). No distance filter: a standing bus still
+        // gets fixes, so its 10 s heartbeat uses a real fix instead of a
+        // one-shot read. TripTrackingService drops the repeats.
         return AndroidSettings(
-          accuracy: LocationAccuracy.high,
+          accuracy: LocationAccuracy.bestForNavigation,
           distanceFilter: 0,
-          intervalDuration: const Duration(seconds: 5),
+          intervalDuration: AppConstants.gpsRecordInterval,
           foregroundNotificationConfig: ForegroundNotificationConfig(
             notificationTitle: n.title,
             notificationText: n.text,
@@ -59,16 +65,21 @@ class GeolocatorLocationSource implements LocationSource {
         );
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
+        // As in the backend guide: best for navigation, ~5 m filter,
+        // automotive, never paused. A standing bus gets no updates; the
+        // heartbeat asks for a one-shot fix instead.
         return AppleSettings(
           accuracy: LocationAccuracy.bestForNavigation,
           activityType: ActivityType.automotiveNavigation,
-          distanceFilter: 0,
+          distanceFilter: 5,
           pauseLocationUpdatesAutomatically: false,
           allowBackgroundLocationUpdates: true,
           showBackgroundLocationIndicator: true,
         );
       default:
-        return const LocationSettings(accuracy: LocationAccuracy.high);
+        return const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+        );
     }
   }
 }

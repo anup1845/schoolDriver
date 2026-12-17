@@ -12,16 +12,27 @@ import '../utils/json_parsing.dart';
 ///
 /// Survives app restarts, so points recorded offline (or right before the app
 /// was killed) are still delivered, oldest first, when the network returns.
+///
+/// A point is recorded every 2 s while driving. A short queue (the normal
+/// case, flushed every 5 s) is saved on every change. A long offline queue
+/// is saved at most once per [persistDelay], so the whole backlog is not
+/// re-encoded for each new point.
 class LocationQueue {
   LocationQueue(
     this._prefs, {
     this._capacity = AppConstants.maxQueuedLocations,
+    this.persistDelay = const Duration(seconds: 5),
   }) {
     _restore();
   }
 
   final AppPreferences _prefs;
   final int _capacity;
+  final Duration persistDelay;
+
+  /// Up to this many points are saved immediately on every add.
+  static const eagerPersistLimit = 100;
+  Timer? _persistTimer;
   final List<LocationPoint> _points = [];
   int? _tripId;
 
@@ -43,7 +54,11 @@ class LocationQueue {
     if (_points.length > _capacity) {
       _points.removeRange(0, _points.length - _capacity);
     }
-    _persist();
+    if (_points.length <= eagerPersistLimit) {
+      _persist();
+    } else {
+      _persistTimer ??= Timer(persistDelay, _persist);
+    }
   }
 
   /// Up to [count] of the oldest points.
@@ -74,6 +89,8 @@ class LocationQueue {
   }
 
   void _persist() {
+    _persistTimer?.cancel();
+    _persistTimer = null;
     final value = _tripId == null && _points.isEmpty
         ? null
         : jsonEncode({

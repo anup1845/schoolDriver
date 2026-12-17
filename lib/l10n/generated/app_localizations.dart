@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @startTripConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'The bus position will be shared with the school every 10 seconds until you end the trip.'**
+  /// **'The bus position will be shared live with the school until you end the trip.'**
   String get startTripConfirmMessage;
 
   /// No description provided for @permissionLocationTitle.
@@ -955,6 +955,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End the running trip first'**
   String get endRunningTripFirst;
+
+  /// No description provided for @backgroundLimitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking may stop if the phone closes the app'**
+  String get backgroundLimitedTitle;
+
+  /// No description provided for @backgroundLimitedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location \"All the time\" and turn off battery optimisation, so tracking comes back on its own after a restart.'**
+  String get backgroundLimitedMessage;
+
+  /// No description provided for @backgroundLimitedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get backgroundLimitedFix;
 
   /// No description provided for @clockWrongTitle.
   ///

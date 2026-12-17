@@ -18,6 +18,7 @@ class AppPreferences {
   static const _themeModeKey = 'theme_mode';
   static const _onboardingKey = 'onboarding_seen';
   static const _installedKey = 'installed';
+  static const _activeTrackingKey = 'active_tracking_v1';
 
   String? get userJson => _prefs.getString(_userKey);
   Future<void> setUserJson(String? value) => value == null
@@ -31,6 +32,12 @@ class AppPreferences {
   Future<void> setLocationQueue(String? value) => value == null
       ? _prefs.remove(_locationQueueKey)
       : _prefs.setString(_locationQueueKey, value);
+
+  /// The trip being tracked (see `ActiveTripStore`), or `null`.
+  String? get activeTracking => _prefs.getString(_activeTrackingKey);
+  Future<void> setActiveTracking(String? value) => value == null
+      ? _prefs.remove(_activeTrackingKey)
+      : _prefs.setString(_activeTrackingKey, value);
 
   bool get batteryPromptShown => _prefs.getBool(_batteryPromptKey) ?? false;
   Future<void> setBatteryPromptShown() =>

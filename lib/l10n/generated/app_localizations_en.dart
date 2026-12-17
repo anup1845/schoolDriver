@@ -153,7 +153,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startTripConfirmMessage =>
-      'The bus position will be shared with the school every 10 seconds until you end the trip.';
+      'The bus position will be shared live with the school until you end the trip.';
 
   @override
   String get permissionLocationTitle => 'Location access needed';
@@ -544,6 +544,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get endRunningTripFirst => 'End the running trip first';
+
+  @override
+  String get backgroundLimitedTitle =>
+      'Tracking may stop if the phone closes the app';
+
+  @override
+  String get backgroundLimitedMessage =>
+      'Allow location \"All the time\" and turn off battery optimisation, so tracking comes back on its own after a restart.';
+
+  @override
+  String get backgroundLimitedFix => 'Fix';
 
   @override
   String get clockWrongTitle => 'Phone time is wrong';

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -10,13 +11,19 @@ import 'package:provider/provider.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../trip_map_view_model.dart';
 import 'map_marker_icons.dart';
 import 'map_styles.dart';
 
 /// Google Map of the trip: road-following route (driven part greyed),
-/// numbered stops and a bus marker that glides and rotates with the heading.
-/// The camera follows the bus until the driver moves the map.
+/// numbered stops and a bus marker that drives along the road and turns
+/// with it.
+///
+/// The camera stands still and the bus moves across the map, like a ride
+/// app. Only when the bus comes close to the edge of the screen does the
+/// camera glide to it, with more of the road ahead in view. Touching the
+/// map stops that until "Centre on bus" is pressed.
 ///
 /// Expects a [TripMapViewModel] above it in the tree.
 class TripMap extends StatefulWidget {
@@ -102,6 +109,21 @@ class _TripMapState extends State<TripMap> {
 
   LatLng? _from;
   LatLng? _to;
+
+  /// Metres along the route of [_from] / [_to] when they are on the road.
+  double? _fromAlong;
+  double? _toAlong;
+
+  /// The current glide follows the road (both ends on it, moving forward).
+  bool _roadGlide = false;
+
+  /// What the map shows, refreshed when the camera stops moving.
+  LatLngBounds? _region;
+  bool _regionStale = true;
+  double _mapHeight = 0;
+
+  /// The camera recentres when the bus is within this share of an edge.
+  static const _edgeMargin = .18;
   double _fromHeading = 0;
   double _toHeading = 0;
   DateTime? _lastFixAt;
@@ -137,6 +159,7 @@ class _TripMapState extends State<TripMap> {
   void initState() {
     super.initState();
     _to = _shownBus = _vm.bus;
+    _toAlong = _vm.busAlong;
     _toHeading = _shownHeading = _vm.heading;
     _vm.addListener(_onViewModel);
     _vm.loadRoute();
@@ -197,8 +220,69 @@ class _TripMapState extends State<TripMap> {
     _shownBus = bus;
     _shownHeading = heading;
     _busStep.value++;
-    if (_follow && !_flying && !_holdingOverview) {
-      _camera((c) => c.moveCamera(CameraUpdate.newLatLng(bus)));
+    _keepBusInView(bus);
+  }
+
+  /// Glides the camera to the bus once it nears the edge of the screen.
+  /// The camera does not move otherwise, so the bus visibly drives.
+  void _keepBusInView(LatLng bus) {
+    if (!_follow || _flying || _holdingOverview || _controller == null) return;
+    final region = _region;
+    if (region == null || _regionStale || _inComfortZone(region, bus)) return;
+    _flying = true;
+    _regionStale = true;
+    final target = _aheadOf(bus, _currentHeading, region);
+    _camera(
+      (c) => c.animateCamera(
+        CameraUpdate.newLatLng(target),
+        duration: _reduceMotion ? Duration.zero : 1200.ms,
+      ),
+    ).whenComplete(() => _flying = false);
+  }
+
+  bool _inComfortZone(LatLngBounds r, LatLng p) {
+    final latSpan = r.northeast.latitude - r.southwest.latitude;
+    final lngSpan = r.northeast.longitude - r.southwest.longitude;
+    if (latSpan <= 0 || lngSpan <= 0) return true;
+    // The bottom of the map is covered by the sheet / padding.
+    final covered = _mapHeight > 0
+        ? (widget.bottomPadding / _mapHeight).clamp(0.0, .5)
+        : 0.0;
+    return p.latitude >
+            r.southwest.latitude + latSpan * (_edgeMargin + covered) &&
+        p.latitude < r.northeast.latitude - latSpan * _edgeMargin &&
+        p.longitude > r.southwest.longitude + lngSpan * _edgeMargin &&
+        p.longitude < r.northeast.longitude - lngSpan * _edgeMargin;
+  }
+
+  /// A camera target a little ahead of the bus, so more of the road it is
+  /// driving to is on screen.
+  static LatLng _aheadOf(LatLng bus, double heading, LatLngBounds r) {
+    final latSpan = r.northeast.latitude - r.southwest.latitude;
+    final lngSpan =
+        (r.northeast.longitude - r.southwest.longitude) *
+        math.cos(bus.latitude * math.pi / 180);
+    final shift = .2 * math.min(latSpan, lngSpan); // degrees of latitude
+    final h = heading * math.pi / 180;
+    return LatLng(
+      bus.latitude + math.cos(h) * shift,
+      bus.longitude +
+          math.sin(h) * shift / math.cos(bus.latitude * math.pi / 180),
+    );
+  }
+
+  Future<void> _refreshRegion() async {
+    final controller = _controller;
+    if (controller == null || !mounted) return;
+    try {
+      _region = await controller.getVisibleRegion();
+      _regionStale = false;
+      final bus = _shownBus;
+      if (bus != null && !_flying) _keepBusInView(bus);
+    } on StateError {
+      // Map disposed meanwhile.
+    } on PlatformException catch (e) {
+      debugPrint('Visible region failed: $e');
     }
   }
 
@@ -212,8 +296,8 @@ class _TripMapState extends State<TripMap> {
   Future<void> _followCamera(LatLng target) async {
     if (_controller == null || _holdingOverview) return;
     final zoomedOut = _zoom < _followZoom - 1;
-    if (!zoomedOut && _glide.isAnimating) return; // ticks handle it
     _flying = true;
+    _regionStale = true;
     await _camera(
       (c) => c.animateCamera(
         CameraUpdate.newLatLngZoom(target, zoomedOut ? _followZoom : _zoom),
@@ -225,7 +309,9 @@ class _TripMapState extends State<TripMap> {
 
   void _onViewModel() {
     final next = _vm.bus;
-    if (next != null && next != _to) _moveBusTo(next, _vm.heading);
+    if (next != null && next != _to) {
+      _moveBusTo(next, _vm.heading, _vm.busAlong);
+    }
     // Route lines hold thousands of points and are re-sent whole to the
     // native map: refresh them when the bus settles, or at most every few
     // seconds while it keeps rolling (back-to-back glides never settle).
@@ -238,7 +324,7 @@ class _TripMapState extends State<TripMap> {
     setState(() {});
   }
 
-  void _moveBusTo(LatLng next, double heading) {
+  void _moveBusTo(LatLng next, double heading, double? along) {
     final now = DateTime.now();
     final sinceLastFix = _lastFixAt == null
         ? null
@@ -246,10 +332,21 @@ class _TripMapState extends State<TripMap> {
     _lastFixAt = now;
 
     final current = _currentBus;
+    _fromAlong = _currentAlong;
     _from = current ?? next;
     _fromHeading = _currentHeading;
     _to = next;
     _toHeading = heading;
+    _toAlong = along;
+    final fromAlong = _fromAlong;
+    // Along the road only while moving forward by about the straight
+    // distance; anything else (detour, U-turn, re-match) glides straight.
+    _roadGlide =
+        fromAlong != null &&
+        along != null &&
+        along >= fromAlong &&
+        along - fromAlong <=
+            TripMapViewModel.metresBetween(_from!, next) * 2 + 80;
 
     final jump =
         current == null ||
@@ -259,7 +356,8 @@ class _TripMapState extends State<TripMap> {
     if (jump) {
       _glide.stop();
       _pushBus();
-      if (_follow) _followCamera(next);
+      // First fix: fly in to the bus. Later jumps recentre if needed.
+      if (_follow && current == null) _followCamera(next);
       return;
     }
     final duration = Duration(
@@ -269,13 +367,23 @@ class _TripMapState extends State<TripMap> {
       ),
     );
     _glide.start(duration);
-    if (_follow) _followCamera(next);
+  }
+
+  /// Metres along the route of the bus as drawn right now, if on the road.
+  double? get _currentAlong {
+    final to = _toAlong;
+    if (!_glide.isAnimating) return to;
+    final from = _fromAlong;
+    if (!_roadGlide || from == null || to == null) return null;
+    return from + (to - from) * _glide.value;
   }
 
   LatLng? get _currentBus {
     final from = _from, to = _to;
     if (to == null) return null;
     if (from == null || !_glide.isAnimating) return to;
+    final along = _roadGlide ? _currentAlong : null;
+    if (along != null) return _vm.pointAt(along); // follows the road
     // Linear: consecutive glides join at a steady speed, no pulsing.
     final t = _glide.value;
     return LatLng(
@@ -286,6 +394,8 @@ class _TripMapState extends State<TripMap> {
 
   double get _currentHeading {
     if (!_glide.isAnimating) return _toHeading;
+    final along = _roadGlide ? _currentAlong : null;
+    if (along != null) return _vm.headingAt(along); // turns with the road
     // Rotate the short way round, and finish turning early in the glide.
     final delta = (_toHeading - _fromHeading + 540) % 360 - 180;
     final glideMs = _glide.duration.inMilliseconds;
@@ -344,6 +454,7 @@ class _TripMapState extends State<TripMap> {
     final bus = _currentBus ?? _vm.bus;
     if (bus != null) {
       _flying = true;
+      _regionStale = true;
       await _camera(
         (c) => c.animateCamera(CameraUpdate.newLatLngZoom(bus, _followZoom)),
       );
@@ -494,6 +605,22 @@ class _TripMapState extends State<TripMap> {
             ? vm.stopPoints.first
             : const LatLng(23.7808, 90.4093));
 
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _mapHeight = constraints.maxHeight.isFinite ? constraints.maxHeight : 0;
+        return _buildStack(context, vm, l10n, scheme, isDark, initial);
+      },
+    );
+  }
+
+  Widget _buildStack(
+    BuildContext context,
+    TripMapViewModel vm,
+    AppLocalizations l10n,
+    ColorScheme scheme,
+    bool isDark,
+    LatLng initial,
+  ) {
     return Stack(
       children: [
         Listener(
@@ -511,6 +638,8 @@ class _TripMapState extends State<TripMap> {
               padding: EdgeInsets.only(bottom: widget.bottomPadding),
               onMapCreated: _onMapCreated,
               onCameraMove: (position) => _zoom = position.zoom,
+              onCameraMoveStarted: () => _regionStale = true,
+              onCameraIdle: _refreshRegion,
               polylines: _polylines(scheme),
               markers: _markers(),
               myLocationButtonEnabled: false,

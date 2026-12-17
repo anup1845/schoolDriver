@@ -16,19 +16,21 @@ class LocationPoint {
     longitude: asDouble(json['longitude']) ?? 0,
     recordedAt: asString(json['recorded_at']) ?? '',
     speedKmh: asDouble(json['speed']),
-    heading: asString(json['heading']),
+    // Older builds queued it as text ("45"): still readable.
+    heading: asDouble(json['heading']),
     accuracy: asDouble(json['accuracy']),
   );
 
   final double latitude;
   final double longitude;
 
-  /// ISO 8601 with offset: when the phone took the point.
+  /// ISO 8601 with offset: when the GPS fix was taken (not the upload time).
   final String recordedAt;
   final double? speedKmh;
 
-  /// Degrees as text, e.g. `"45"`.
-  final String? heading;
+  /// GPS course in degrees, 0 to 360. `null` when standing (the course is
+  /// random then).
+  final double? heading;
 
   /// Metres. Points above 200 m do not move the bus on the server.
   final double? accuracy;
@@ -36,10 +38,12 @@ class LocationPoint {
   Json toJson() => {
     'latitude': latitude,
     'longitude': longitude,
-    if (speedKmh != null) 'speed': double.parse(speedKmh!.toStringAsFixed(1)),
-    if (heading != null) 'heading': heading,
-    if (accuracy != null)
-      'accuracy': double.parse(accuracy!.toStringAsFixed(1)),
+    // Unknown values are left out, which the server reads as null.
+    if (speedKmh != null) 'speed': _round1(speedKmh!),
+    if (heading != null) 'heading': _round1(heading!),
+    if (accuracy != null) 'accuracy': _round1(accuracy!),
     'recorded_at': recordedAt,
   };
+
+  static double _round1(double v) => (v * 10).roundToDouble() / 10;
 }

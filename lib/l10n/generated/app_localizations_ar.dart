@@ -154,7 +154,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startTripConfirmMessage =>
-      'ستتم مشاركة موقع الحافلة مع المدرسة كل 10 ثوانٍ حتى تنهي الرحلة.';
+      'ستتم مشاركة موقع الحافلة مباشرةً مع المدرسة حتى تنهي الرحلة.';
 
   @override
   String get permissionLocationTitle => 'مطلوب الوصول إلى الموقع';
@@ -546,6 +546,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get endRunningTripFirst => 'أنهِ الرحلة الجارية أولًا';
+
+  @override
+  String get backgroundLimitedTitle =>
+      'قد يتوقف التتبع إذا أغلق الهاتف التطبيق';
+
+  @override
+  String get backgroundLimitedMessage =>
+      'اسمح بالموقع \"طوال الوقت\" وأوقف تحسين البطارية، ليعود التتبع تلقائيًا بعد إعادة التشغيل.';
+
+  @override
+  String get backgroundLimitedFix => 'إصلاح';
 
   @override
   String get clockWrongTitle => 'وقت الهاتف غير صحيح';

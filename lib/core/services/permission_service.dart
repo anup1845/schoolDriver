@@ -74,6 +74,16 @@ class PermissionService {
     return (await ph.Permission.ignoreBatteryOptimizations.request()).isGranted;
   }
 
+  /// Whether GPS may be (re)started while no screen of the app is open.
+  /// Android needs "Allow all the time" and an exemption from battery
+  /// optimisation to start a location service from the background; iOS
+  /// needs "Always".
+  Future<bool> canTrackWithoutScreen([LocationAccess? access]) async {
+    access ??= await checkLocation();
+    if (access != LocationAccess.always) return false;
+    return isBatteryOptimizationDisabled();
+  }
+
   Future<bool> openAppSettings() => ph.openAppSettings();
 
   Future<bool> openLocationSettings() => Geolocator.openLocationSettings();

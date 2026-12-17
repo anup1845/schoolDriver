@@ -22,6 +22,7 @@ import '../../data/models/trip_type.dart';
 import '../sos/sos_widgets.dart';
 import 'tracking_permission_flow.dart';
 import 'trip_view_model.dart';
+import 'widgets/background_access_banner.dart';
 import 'widgets/school_action_card.dart';
 import 'widgets/stop_section.dart';
 import 'widgets/student_filter_bar.dart';
@@ -215,6 +216,7 @@ class _TripBodyState extends State<_TripBody> with WidgetsBindingObserver {
             onBus: vm.isLoaded ? vm.onBusCount : null,
             onBack: () => Navigator.of(context).maybePop(),
           ),
+          const BackgroundAccessBanner(),
           if (clockWrong)
             const Padding(
               padding: EdgeInsets.fromLTRB(Gaps.lg, 0, Gaps.lg, Gaps.md),
